@@ -1,6 +1,5 @@
 // «Выплаты»: раз в неделю по отчёту (docs/SPEC.md §2.2 п.7) — таблица визитов недели, итоги и CSV.
 // Сервер: отчёт CSV считает бэкенд, ниже — прошлые недели (выплачено) из базы.
-// В пилоте клиент платит залу на месте — выплат от нас нет, раздел скрыт.
 import { useEffect, useState } from "react";
 import * as store from "../../lib/store.js";
 import { som, hh, shortDate } from "../../lib/format.js";
@@ -45,7 +44,6 @@ function History({ gymId, version }) {
 
 export default function Payouts({ site, gym, statusOf }) {
   const [csvError, setCsvError] = useState("");
-  if (store.IS_PILOT) return <section className="card" id="secPayouts" hidden />;
 
   const w = payoutWeek(gym.id, site.today, statusOf);
   const n = (key) => w.rows.filter((r) => r.key === key).length;

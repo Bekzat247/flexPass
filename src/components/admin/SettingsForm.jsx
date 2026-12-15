@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { HOURS } from "../../lib/config.js";
 import { gymShare } from "../../lib/pricing.js";
 import * as store from "../../lib/store.js";
+import ManageCta from "./ManageCta.jsx";
 import { som, hh } from "../../lib/format.js";
 import { COMMISSION, validateSettings } from "./logic.js";
 
@@ -20,16 +21,13 @@ function readForm(form) {
   };
 }
 
-// Подсказка под ценами: сколько получит зал (в пилоте — сколько клиент платит на месте)
+// Подсказка под ценами: сколько получит зал
 function ShareHint({ s }) {
   if (validateSettings(s)) return null; // неверные цены — подсказки нет
-  if (store.IS_PILOT) {
-    return <>Клиент платит вам на месте от <b>{som(s.price_min)}</b> до <b>{som(s.price_max)}</b> <span className="muted">(в пилоте без комиссии)</span></>;
-  }
   return <>Вы получите от <b>{som(gymShare(s.price_min))}</b> до <b>{som(gymShare(s.price_max))}</b> за визит <span className="muted">{`(комиссия сервиса ${COMMISSION}%)`}</span></>;
 }
 
-export default function SettingsForm({ gym, pinRequired }) {
+export default function SettingsForm({ gym, canManage }) {
   const formRef = useRef(null);
   const [initial, setInitial] = useState(() => store.gymSettings(gym)); // чем заполнены поля
   const [formKey, setFormKey] = useState(0);  // новый key — форма создаётся заново с initial
@@ -44,7 +42,7 @@ export default function SettingsForm({ gym, pinRequired }) {
       setMsg({ text: `${error} Не сохранено.`, cls: "warn" });
       return;
     }
-    if (pinRequired()) return;
+    if (!canManage) return;
     try {
       await store.saveGymSettings(gym.id, s);
     } catch (err) {
@@ -62,9 +60,9 @@ export default function SettingsForm({ gym, pinRequired }) {
     return () => form.removeEventListener("change", save);
   });
 
-  // «Вернуть цены по умолчанию» (демо и сервер; в пилоте — цены из Таблицы)
+  // «Вернуть цены по умолчанию»
   async function reset() {
-    if (pinRequired()) return;
+    if (!canManage) return;
     try {
       await store.resetGymSettings(gym.id);
     } catch (err) {
@@ -83,6 +81,7 @@ export default function SettingsForm({ gym, pinRequired }) {
       <h2>Цены и места</h2>
       <form id="settingsForm" className="settings" key={formKey} ref={formRef}
         onInput={() => setDraft(readForm(formRef.current))}>
+        <fieldset className="plain" disabled={!canManage}>
         <div className="price-fields">
           <label>Минимальная цена, сом — зал пустой
             <input type="number" id="sMin" name="price_min" min="1" step="10" inputMode="numeric" defaultValue={initial.price_min} /></label>
@@ -102,9 +101,11 @@ export default function SettingsForm({ gym, pinRequired }) {
             ))}
           </div>
         </fieldset>
+        </fieldset>
         <div id="sMsg" className="small">{msg && <span className={msg.cls}>{msg.text}</span>}</div>
-        {/* В пилоте цены по умолчанию — те, что в Таблице */}
-        <button type="button" id="sReset" className="btn ghost" hidden={store.IS_PILOT} onClick={reset}>Вернуть цены по умолчанию</button>
+        {canManage
+          ? <button type="button" id="sReset" className="btn ghost" onClick={reset}>Вернуть цены по умолчанию</button>
+          : <ManageCta />}
       </form>
     </section>
   );

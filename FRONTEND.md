@@ -27,7 +27,6 @@ npm run dev
 
 С бэкендом у себя: запустите его (`backend\start.cmd` или `python backend/manage.py serve`) и откройте http://localhost:5173/flexpass-bishkek/?api=http://127.0.0.1:8000 (выключить: `?api=off`); или откройте сайт прямо с бэкенда: http://127.0.0.1:8000/flexpass-bishkek/ (нужен `npm run build`).
 
-Пилот у себя: `node pilot/local_server.mjs` во втором окне, потом http://localhost:5173/flexpass-bishkek/?pilot=local (выключить: `?pilot=off`). Подробно — [pilot/README.md](pilot/README.md).
 
 ## Что где лежит
 
@@ -67,7 +66,7 @@ src/
 | `config.js` | Все числа платформы: формула цены, комиссия, правило отмены, тарифы, стартовый баланс, `PILOT_API_URL` (пусто — демо). |
 | `pricing.js` | Чистые расчёты: цена по загрузке, доля зала, почему час закрыт, загрузка «сейчас», возврат при отмене (`cancelTerms`), сколько из цены делится (`keptPrice`). Проверяется в `pricing.test.js`. |
 | `data.js` | Загрузка JSON (`loadJSON`, `loadSiteData`), время в Бишкеке (`bishkekNow`), «демо-день». |
-| `store.js` | Хранилище: баланс, тариф, брони, настройки залов, «сейчас в зале». Сервер — бэкенд (`IS_SERVER`), демо — `localStorage`, пилот — Google Таблица. Функции одни и те же: `book` (возвращает бронь с кодом), `cancel`, `checkIn`, `setPeopleNow`, `saveGymSettings`, `login` (код зала / PIN)… |
+| `store.js` | Хранилище: баланс, тариф, брони, настройки залов, «сейчас в зале». Сервер — бэкенд (`IS_SERVER`), демо — `localStorage`. Функции одни и те же: `book` (возвращает бронь с кодом), `cancel`, `checkIn`, `setPeopleNow`, `saveGymSettings`; аккаунт — `user`, `role`, `signIn`, `register`, `withLogin(роль, действие)`… |
 | `api.js` | Серверный режим: адрес API (`API_BASE`, `IS_SERVER`) и `api(path, {method, body, token})` — ошибки бэкенда приходят текстом для человека. |
 | `format.js` | Форматы: `som`, `pct`, `hh`, `shortDate`, `weekday`, `plural`, уровень загрузки (`loadLevel`, `loadText`), цвета темы для графиков (`COLORS`). |
 | `chartTheme.js` | Chart.js: регистрация и цвета текущей темы (`applyChartTheme`). |
@@ -85,8 +84,8 @@ src/
 
 | Компонент | Что это |
 |---|---|
-| `Layout` | Рамка страницы: плашка «демо / сервер / пилот», шапка (Клиент · Зал · AI · Инвесторам, тема, «Сбросить демо» — только в демо), нижнее меню (`tabs`), заголовок вкладки (`title`). |
-| `DemoBanner` | Плашка вверху: откуда данные (синтетика, пилот, реальные), ошибка связи с пилотом или сервером. |
+| `Layout` | Рамка страницы: плашка «демо / сервер», шапка (Клиент · Зал · AI · Инвесторам, тема, «Войти» или имя с меню, «Сбросить демо» — только в демо), окно входа, нижнее меню (`tabs`), заголовок вкладки (`title`). |
+| `DemoBanner` | Плашка вверху: откуда данные (синтетика или реальные), сервер или демо, ошибка связи с сервером. |
 | `BottomNav` | Меню клиента из 4 вкладок: на телефоне внизу, на ноутбуке сверху. |
 | `ThemePicker` | «Как в системе / Светлая / Тёмная». |
 | `LoadRing` | Кольцо загрузки с процентом. |
@@ -97,7 +96,8 @@ src/
 
 Компоненты одной страницы — в её папке:
 - `client/`: `Wallet` (баланс и быстрые кнопки), `Advice` («AI советует»), `Filters`, `GymList`, `GymCard`, `GymModal` (окно зала), `HourChart`, `BestWeek` («лучшие часы недели»), `TicketModal` (QR и код), `CancelModal`, `Visits`, `Tariffs`, `HowToEnter`, `Stats`, `logic.js`;
-- `admin/`: `SideNav`, `PinBox` + `usePin` (вход: код доступа зала на сервере, PIN в пилоте), `PeopleNow`, `Kpis`, `TodayChart`, `Bookings` («Пришёл»), `SettingsForm`, `Money`, `Payouts` (CSV), `logic.js`;
+- `auth/`: `AuthModal` (вход, регистрация, «Забыли пароль?»), `AccountButton`, `AccountCard`, `GymFields`;
+- `admin/`: `SideNav`, `ManageCta` («Зарегистрируйте свой зал» вместо действий в примере), `GymProfile` (данные зала владельца), `PeopleNow`, `Kpis`, `TodayChart`, `Bookings` («Пришёл»), `SettingsForm`, `Money`, `Payouts` (CSV), `logic.js`;
 - `map/`: `GymMap` (react-leaflet), `GymPopupCard`, `MapList`, `SortPills`, `mapLogic.js`;
 - `ai/`: `ModelSummary`, `DataSource`, `TestForecast` + `ForecastChart`, `FeatureImportance`, `MetricsTable`, `PublicCheck`, `Simulation`, `ScaleScenario`, `HowItWorks`, `Limits`, `aiFormat.js`.
 

@@ -4,7 +4,7 @@
 //    в страницу <meta name="flexpass-api" content="same-origin">, API на том же адресе;
 //  - сайт на GitHub Pages или npm run dev — адрес API в ссылке: ?api=https://….trycloudflare.com
 //    (браузер его запоминает), ?api=off — забыть и вернуться в демо-режим.
-// Нет ни того, ни другого — демо-режим (localStorage) или пилот (Apps Script), как раньше.
+// Нет ни того, ни другого — демо-режим (localStorage).
 const KEY = "fp_api_url";
 
 function detect() {
@@ -36,15 +36,17 @@ export class ApiError extends Error {
   }
 }
 
-// Запрос к API. token — токен клиента или зала (заголовок Authorization: Bearer …).
-export async function api(path, { method = "GET", body, token } = {}) {
+// Запрос к API. token — токен сессии (заголовок Authorization: Bearer …).
+// body — объект (уйдёт как JSON); raw — файл (уйдёт как есть, например фото документа зала).
+export async function api(path, { method = "GET", body, raw, token } = {}) {
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (raw !== undefined) headers["Content-Type"] = raw.type || "application/octet-stream";
   if (token) headers.Authorization = `Bearer ${token}`;
   let res;
   try {
     res = await fetch(`${API_BASE}${path}`, {
-      method, headers, cache: "no-store", body: body === undefined ? undefined : JSON.stringify(body),
+      method, headers, cache: "no-store", body: raw !== undefined ? raw : body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (err) {
     throw new ApiError(0, { message: `Нет связи с сервером FlexPass (${err.message}).` });

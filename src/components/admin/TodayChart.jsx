@@ -20,8 +20,8 @@ export default function TodayChart({ site, gym, clock, settings }) {
     datasets: [
       { type: "line", label: "Прогноз AI, %", data: day.load_pred.map((v) => Math.round(v * 100)),
         borderColor: COLORS.accent, borderWidth: 2.5, pointRadius: 0, tension: 0.3, yAxisID: "yLoad", order: 0 },
-      // Факт — только за прошедшие часы; в пилоте факта нет (прогноз взят у похожего демо-зала)
-      { label: "Факт, %", data: HOURS.map((h, i) => (!store.IS_PILOT && h < clock.hour && actual[i] != null ? Math.round(actual[i] * 100) : null)),
+      // Факт — только за прошедшие часы
+      { label: "Факт, %", data: HOURS.map((h, i) => (h < clock.hour && actual[i] != null ? Math.round(actual[i] * 100) : null)),
         backgroundColor: COLORS.muted + "99", borderRadius: 4, yAxisID: "yLoad", order: 1 },
       { label: "Брони наших клиентов", data: booked, backgroundColor: COLORS.text, borderRadius: 4, yAxisID: "yBook", order: 2 },
     ],
@@ -45,8 +45,7 @@ export default function TodayChart({ site, gym, clock, settings }) {
       <div className="chart-box"><Chart key={theme} id="aChart" type="bar" data={data} options={options} /></div>
       <div className="legend">
         <span><i className="sw-accent"></i>прогноз AI</span>
-        {/* факта посещений в пилоте пока нет */}
-        <span id="factLegend" hidden={store.IS_PILOT}><i className="sw-muted"></i>факт до текущего часа</span>
+        <span id="factLegend"><i className="sw-muted"></i>факт до текущего часа</span>
         <span><i className="sw-text"></i>брони наших клиентов (шт., правая ось)</span>
       </div>
     </section>

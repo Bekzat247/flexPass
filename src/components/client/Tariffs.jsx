@@ -1,5 +1,5 @@
-// Тарифы (вкладка «Профиль», только демо): платишь pay — на баланс приходит pay × (1 + bonus).
-// «Подключить» в демо без оплаты: тариф меняется, бонусная сумма сразу падает на баланс.
+// Тарифы (вкладка «Профиль»): платишь pay — на баланс приходит pay × (1 + bonus).
+// «Подключить» пока без оплаты (тестовый режим): тариф меняется, бонусная сумма сразу падает на баланс.
 import * as store from "../../lib/store.js";
 import { TARIFFS, CLASS_NAMES, ROLLOVER_NOTE } from "../../lib/config.js";
 import { som } from "../../lib/format.js";
@@ -7,7 +7,7 @@ import { som } from "../../lib/format.js";
 function Tariff({ t, isCur, avg }) {
   const credit = Math.round(t.pay * (1 + t.bonus));
   const visits = t.pay ? `Визитов днём: ≈ ${Math.floor(credit / avg)}` : "Платите только за визиты";
-  const btnText = isCur ? "Подключён" : t.pay ? "Подключить (демо, без оплаты)" : "Выбрать";
+  const btnText = isCur ? "Подключён" : t.pay ? "Подключить (тест, без оплаты)" : "Выбрать";
   return (
     <article className={isCur ? "card tariff current" : "card tariff"}>
       <div className="row" style={{ justifyContent: "space-between" }}>
@@ -29,13 +29,13 @@ function Tariff({ t, isCur, avg }) {
       <div className="small">{visits} <span className="muted">(средняя цена 11–17: {som(avg)})</span></div>
       <div className="muted small">{t.note || ROLLOVER_NOTE}</div>
       <button className={isCur ? "btn ghost" : "btn"} data-tariff={t.id} disabled={isCur}
-        onClick={() => store.chooseTariff(t.id, credit)}>{btnText}</button>
+        onClick={() => store.withLogin("client", () => store.chooseTariff(t.id, credit))}>{btnText}</button>
     </article>
   );
 }
 
 export default function Tariffs({ page }) {
-  const current = store.tariff();
+  const current = store.role() === "client" ? store.tariff() : null;
   return (
     <section className="section" id="tariffsSection">
       <h2>Тарифы</h2>

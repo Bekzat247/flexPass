@@ -11,8 +11,7 @@ export default function Kpis({ site, gym, statusOf, today, month }) {
   const bookingsSub = `пришли: ${count("arrived")}, ждём: ${count("pending")}`
     + (count("no_show") ? `, не пришли: ${count("no_show")}` : "");
 
-  let monthSub = `визитов: ${month.length}${extraText(month)}`;
-  if (store.IS_PILOT) monthSub += " · в пилоте — с сегодняшнего дня";
+  const monthSub = `визитов: ${month.length}${extraText(month)}`;
 
   return (
     <>

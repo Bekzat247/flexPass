@@ -28,9 +28,6 @@ function CancelBody({ page, code, onClose }) {
   if (!terms) {
     text = "Час брони уже начался — отменить нельзя.";
     note = "";
-  } else if (store.IS_PILOT) {
-    text = "В пилоте оплата на месте, денег мы не списывали — отмена без денег.";
-    note = "Место освободится для других клиентов.";
   } else if (terms.late) {
     text = <>До начала {left} мин — это поздняя отмена. Вернётся <b>{som(terms.refund)}</b> из {som(b.price)} ({pctOf(LATE_CANCEL_REFUND)}).</>;
     note = `Остальные ${som(b.price - terms.refund)} получат зал и сервис: зал держал для вас место. `

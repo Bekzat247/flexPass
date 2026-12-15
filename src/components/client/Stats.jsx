@@ -31,9 +31,7 @@ export default function Stats({ page, onOpen }) {
     name, L: avg(gyms.flatMap((g) => days.flatMap((d) => site.forecast.gyms[g.id][d].load_pred))),
   })).sort((a, b) => a.L - b.L);
 
-  const note = store.IS_PILOT
-    ? `Прогноз AI по ${site.gyms.length} залам пилота на ${days.length} дней. Своей истории у залов пилота пока нет — прогноз по похожим демо-залам (синтетические данные).`
-    : `Прогноз AI по всем ${site.gyms.length} демо-залам на ${days.length} дней (синтетические данные). Чем меньше число, тем свободнее.`;
+  const note = `Прогноз AI по всем ${site.gyms.length} демо-залам на ${days.length} дней (синтетические данные). Чем меньше число, тем свободнее.`;
 
   return (
     <section className="section" id="stats" aria-labelledby="statsTitle">

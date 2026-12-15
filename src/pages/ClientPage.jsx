@@ -14,6 +14,7 @@ import Stats from "../components/client/Stats.jsx";
 import Tariffs from "../components/client/Tariffs.jsx";
 import HowToEnter from "../components/client/HowToEnter.jsx";
 import GymModal from "../components/client/GymModal.jsx";
+import AccountCard from "../components/auth/AccountCard.jsx";
 import TicketModal from "../components/client/TicketModal.jsx";
 import CancelModal from "../components/client/CancelModal.jsx";
 import { clientLogic } from "../components/client/logic.js";
@@ -26,9 +27,9 @@ import { HOURS } from "../lib/config.js";
 const START_FILTERS = { district: "", class: "", type: "", sort: "cheap" };
 
 export default function ClientPage({ view }) {
-  const { data: site, error } = useLoad("site", loadSiteData);
+  const store = useStore();   // перерисовать страницу, когда меняются брони, баланс, «сейчас в зале», вход
+  const { data: site, error } = useLoad(store.siteKey(), loadSiteData); // после входа — список залов заново
   const clock = useClock();   // дата, час и минута в Бишкеке, обновляются раз в 30 секунд
-  const store = useStore();   // перерисовать страницу, когда меняются брони, баланс, «сейчас в зале»
   const [filters, setFilters] = useState(START_FILTERS);
   const [gymTarget, setGymTarget] = useState(null);   // окно зала: { gymId, day, hour } или null
   const [ticket, setTicket] = useState(null);         // билет с QR: бронь или null
@@ -64,8 +65,8 @@ export default function ClientPage({ view }) {
         )}
         {shown("visits") && <Visits page={page} onQr={setTicket} onCancel={setCancelCode} />}
         {shown("stats") && <Stats page={page} onOpen={openGym} />}
-        {/* В пилоте тарифов нет: оплата на месте */}
-        {shown("profile") && !store.IS_PILOT && <Tariffs page={page} />}
+        {shown("profile") && <Tariffs page={page} />}
+        {shown("profile") && <AccountCard />}
         {shown("profile") && <HowToEnter />}
       </main>
 

@@ -1,5 +1,5 @@
-// Общая рамка страниц: плашка «демо / пилот», шапка (логотип, Клиент · Зал · AI, тема, «Сбросить демо»)
-// и, для страниц клиента, нижнее меню из 4 вкладок.
+// Общая рамка страниц: плашка «демо / сервер», шапка (логотип, Клиент · Зал · AI, тема, «Войти» или имя),
+// окно входа и регистрации и, для страниц клиента, нижнее меню из 4 вкладок.
 //   banner — свойства для <DemoBanner> ({ source, isDemoDay, today } или { text })
 //   active — какой пункт шапки подсвечен: "client" | "gym" | "ai" | "investor"
 //   tabs   — показать нижнее меню клиента
@@ -10,9 +10,11 @@ import * as store from "../lib/store.js";
 import DemoBanner from "./DemoBanner.jsx";
 import ThemePicker from "./ThemePicker.jsx";
 import BottomNav from "./BottomNav.jsx";
+import AccountButton from "./auth/AccountButton.jsx";
+import AuthModal from "./auth/AuthModal.jsx";
 
 async function resetDemo() {
-  if (!window.confirm("Сбросить демо? Баланс, брони и настройки залов вернутся к началу.")) return;
+  if (!window.confirm("Сбросить демо? Баланс, брони, настройки залов и демо-вход вернутся к началу.")) return;
   await store.resetDemo();
   window.location.reload();
 }
@@ -39,11 +41,13 @@ export default function Layout({ banner = {}, active, tabs = false, title = "Fle
           {link("/investor", "investor", "Инвесторам")}
         </nav>
         <ThemePicker />
-        {/* В пилоте и на сервере данные общие (Таблица, PostgreSQL) — сбрасывать из браузера нечего */}
-        {!store.IS_PILOT && !store.IS_SERVER && <button className="link-btn" onClick={resetDemo}>Сбросить демо</button>}
+        <AccountButton />
+        {/* На сервере данные общие (PostgreSQL) — сбрасывать из браузера нечего */}
+        {!store.IS_SERVER && <button className="link-btn" onClick={resetDemo}>Сбросить демо</button>}
       </header>
       {tabs && <BottomNav />}
       {children}
+      <AuthModal />
     </>
   );
 }

@@ -1,14 +1,13 @@
-// Слева: выбор зала и меню разделов. На ноутбуке — узкое меню слева, на телефоне — вкладки сверху.
-//   onSelect(id) — выбрали другой зал в списке.
+// Слева: зал и меню разделов. На ноутбуке — узкое меню слева, на телефоне — вкладки сверху.
+//   own — кабинет владельца (только его зал); иначе — выбор зала-примера. onSelect(id) — выбрали другой зал.
 import { useState } from "react";
-import * as store from "../../lib/store.js";
 
 const SECTIONS = [
   ["secOverview", "Обзор"], ["secWeek", "Неделя"], ["secBookings", "Брони"],
   ["secPrices", "Цены и места"], ["secMoney", "Деньги"], ["secPayouts", "Выплаты"],
 ];
 
-export default function SideNav({ gyms, gymId, onSelect }) {
+export default function SideNav({ gyms, gymId, own, onSelect }) {
   const [active, setActive] = useState("secOverview");
 
   // Прокрутка к разделу (не через #, потому что # в адресе — это маршрут страницы)
@@ -20,13 +19,15 @@ export default function SideNav({ gyms, gymId, onSelect }) {
   const options = gyms.map((g) => <option key={g.id} value={g.id}>{`${g.name} · ${g.district}`}</option>);
   return (
     <aside className="side">
-      <label>Ваш зал <select id="gymSelect" value={gymId} onChange={(e) => onSelect(e.target.value)}>{options}</select></label>
+      {own
+        ? <div><div className="muted small">Ваш зал</div><b>{gyms[0].name}</b></div>
+        : <label>Зал-пример <select id="gymSelect" value={gymId} onChange={(e) => onSelect(e.target.value)}>{options}</select></label>}
       <nav className="side-nav" aria-label="Разделы">
         {SECTIONS.map(([id, text]) => {
-          const payouts = id === "secPayouts"; // в пилоте выплат от нас нет — пункт скрыт
+          const payouts = id === "secPayouts";
           return (
             <button key={id} className={`pill${active === id ? " active" : ""}`} data-goto={id} onClick={() => go(id)}
-              id={payouts ? "navPayouts" : undefined} hidden={payouts && store.IS_PILOT}>
+              id={payouts ? "navPayouts" : undefined}>
               {text}
             </button>
           );

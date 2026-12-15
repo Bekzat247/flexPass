@@ -1,16 +1,17 @@
 // «Сейчас в зале N»: администратор отмечает число людей кнопками −5 −1 +1 +5.
 // Отметка свежая (не старше FRESH_MINUTES) — клиенты видят её и цену по ней, иначе — прогноз AI.
-//   predNow — прогноз AI на текущий час (0…1); pinRequired() — true, если в пилоте нет PIN.
+//   predNow — прогноз AI на текущий час (0…1); canManage — это зал того, кто вошёл (иначе только просмотр).
 import { useEffect, useState } from "react";
 import { HOURS, FRESH_MINUTES } from "../../lib/config.js";
 import * as store from "../../lib/store.js";
 import { pct } from "../../lib/format.js";
 import LoadRing from "../LoadRing.jsx";
 import { timeHM } from "./logic.js";
+import ManageCta from "./ManageCta.jsx";
 
 const DELTAS = [[-5, "−5"], [-1, "−1"], [1, "+1"], [5, "+5"]];
 
-export default function PeopleNow({ gym, clock, predNow, pinRequired }) {
+export default function PeopleNow({ gym, clock, predNow, canManage }) {
   const [error, setError] = useState("");
   // Ошибку показываем до следующего обновления страницы (раз в 30 секунд), потом снова обычный текст
   useEffect(() => setError(""), [clock]);
@@ -18,7 +19,7 @@ export default function PeopleNow({ gym, clock, predNow, pinRequired }) {
   const p = store.peopleNow(gym.id);
 
   async function change(delta) {
-    if (pinRequired()) return;
+    if (!canManage) return;
     const now = store.peopleNow(gym.id);
     const start = now ? now.n : Math.round(predNow * gym.capacity); // первый раз — от прогноза
     try {
@@ -33,7 +34,7 @@ export default function PeopleNow({ gym, clock, predNow, pinRequired }) {
   if (!p) {
     info = HOURS.includes(clock.hour)
       ? <span className="muted">Ещё не отмечали — клиенты видят прогноз AI ({pct(predNow)}). Нажмите кнопку, чтобы начать с прогноза.</span>
-      : <span className="muted">Сейчас зал закрыт (работает 07:00–22:00).</span>;
+      : <span className="muted">Сейчас зал закрыт.</span>;
   } else {
     const minutes = Math.max(0, Math.floor((clock.now - new Date(p.updated_at)) / 60000)); // как в pricing.js
     const fresh = minutes <= FRESH_MINUTES;
@@ -57,11 +58,13 @@ export default function PeopleNow({ gym, clock, predNow, pinRequired }) {
           <div className="muted small" id="peopleCap">{`из ${gym.capacity} мест`}</div>
         </div>
       </div>
-      <div className="people-btns">
-        {DELTAS.map(([delta, text]) => (
-          <button key={delta} className="btn ghost" data-delta={delta} onClick={() => change(delta)}>{text}</button>
-        ))}
-      </div>
+      {canManage ? (
+        <div className="people-btns">
+          {DELTAS.map(([delta, text]) => (
+            <button key={delta} className="btn ghost" data-delta={delta} onClick={() => change(delta)}>{text}</button>
+          ))}
+        </div>
+      ) : <ManageCta />}
       <div id="peopleInfo" className="small">{error ? <span className="warn">{error}</span> : info}</div>
     </div>
   );

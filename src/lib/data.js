@@ -1,6 +1,5 @@
 // Загрузка JSON из public/data/ (их делает Python) и «сегодня» по времени Бишкека.
 // Серверный режим: залы и прогноз модели — из базы через API (/api/site), остальное — как в демо.
-import { TYPE_NAMES, CLASS_NAMES } from "./config.js";
 import * as store from "./store.js";
 import { bishkekNow } from "./clock.js";
 
@@ -22,28 +21,13 @@ export function pickDays(forecast, todayDate) {
   return { today: forecast.days[i], tomorrow: forecast.days[i + 1] || null, isDemoDay };
 }
 
-// Похожий демо-зал для прогноза пилотного зала: тот же вид и класс → тот же вид → тот же класс → первый
-function similarDemoGym(gym, demoGyms) {
-  return demoGyms.find((d) => d.type === gym.type && d.class === gym.class)
-    || demoGyms.find((d) => d.type === gym.type)
-    || demoGyms.find((d) => d.class === gym.class)
-    || demoGyms[0];
-}
-
-// Пилот: залы из Таблицы. Своей истории посещений у них пока нет, поэтому прогноз берём
-// у похожего демо-зала (синтетические данные) — об этом честно пишет плашка вверху.
-function pilotSite(demoGyms, forecast) {
-  const gyms = store.pilotGyms().map((g) => ({
-    ...g,
-    type: TYPE_NAMES[g.type] ? g.type : "gym",          // неизвестный вид — как тренажёрный
-    class: CLASS_NAMES[g.class] ? g.class : "standard",
-  }));
-  const byGym = {};
-  for (const g of gyms) {
-    g.forecast_from = similarDemoGym(g, demoGyms);
-    byGym[g.id] = forecast.gyms[g.forecast_from.id];
-  }
-  return { gyms, forecast: { ...forecast, source: "pilot", gyms: byGym } };
+// Новый зал без своей истории: прогноз похожего примера (forecast_from — его id на сервере) → { id, name }
+function withForecastSource(gyms) {
+  return gyms.map((g) => {
+    if (!g.forecast_from || typeof g.forecast_from === "object") return g;
+    const from = gyms.find((x) => x.id === g.forecast_from);
+    return { ...g, forecast_from: { id: g.forecast_from, name: from ? from.name : g.forecast_from } };
+  });
 }
 
 // Всё, что нужно страницам «Клиент» и «Зал».
@@ -51,11 +35,9 @@ export async function loadSiteData() {
   if (store.IS_SERVER) {
     await store.start();
     const { gyms, forecast } = store.serverSite();
-    return { gyms, forecast, ...pickDays(forecast, bishkekNow().date) };
+    return { gyms: withForecastSource(gyms), forecast, ...pickDays(forecast, bishkekNow().date) };
   }
   const [gymsFile, forecast] = await Promise.all([loadJSON("gyms.json"), loadJSON("forecast.json")]);
-  const days = pickDays(forecast, bishkekNow().date);
-  await store.start(); // демо: проверка неявок по таймеру; пилот: первая загрузка Таблицы
-  if (!store.IS_PILOT) return { gyms: gymsFile.gyms, forecast, ...days };
-  return { ...pilotSite(gymsFile.gyms, forecast), ...days };
+  await store.start(); // демо: проверка неявок по таймеру
+  return { gyms: gymsFile.gyms, forecast, ...pickDays(forecast, bishkekNow().date) };
 }

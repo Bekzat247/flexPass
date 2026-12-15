@@ -503,3 +503,72 @@ details ul { margin: 4px 0 8px; padding-left: 20px; }
   /* Короткий вопрос («Отменить бронь?») — шторка снизу, как в мобильном банке */
   .modal.sheet { height: fit-content; margin: auto 0 0; border-radius: var(--r-card) var(--r-card) 0 0; border-top: 1px solid var(--border); }
 }
+
+/* ---------- Аккаунт: «Войти», меню, окно входа и регистрации (шаг 28) ---------- */
+.login-btn { white-space: nowrap; }
+.account-menu { position: relative; }
+.account-menu summary {
+  list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: var(--r-pill); border: 1px solid var(--border); background: var(--surface);
+  font-weight: 700; font-size: 14px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.account-menu summary::-webkit-details-marker { display: none; }
+.account-menu summary::after { content: "▾"; color: var(--muted); font-size: 12px; }
+.account-pop {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; min-width: 180px;
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-btn);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.account-pop a { color: var(--text); min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.account-pop .link-btn { text-align: left; padding: 0; }
+.auth-modal { max-width: 560px; }
+.role-cards { display: grid; gap: 12px; }
+.role-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; cursor: pointer;
+  padding: 18px 16px; min-height: 88px; border-radius: var(--r-card); font: inherit; color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.role-card b { font-size: 17px; }
+.role-card:hover, .role-card:focus-visible { border-color: var(--accent-edge); }
+.auth-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
+.test-code {
+  display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: var(--r-btn);
+  border: 2px dashed var(--load-mid); background: rgba(245, 197, 66, 0.10); color: var(--text);
+}
+.test-code b { color: var(--mid-text); }
+.test-code .num { font-size: 24px; font-weight: 800; letter-spacing: 0.15em; font-variant-numeric: tabular-nums; }
+label.check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 0 0; color: var(--text); font-size: 14px; cursor: pointer; }
+label.check input { display: inline-block; width: 20px; height: 20px; min-height: 0; margin: 0; flex-shrink: 0; accent-color: var(--accent); }
+label.check a { color: var(--accent-text); }
+.checks { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.picked-place, .manage-cta {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
+  padding: 12px; border-radius: var(--r-btn); background: var(--surface-2);
+}
+.manage-cta { border: 1px dashed var(--accent-line); margin: 8px 0; }
+.place-results { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.place-result {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; cursor: pointer;
+  min-height: 44px; padding: 8px 12px; font: inherit; color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-btn);
+}
+.membership-row { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.membership-row .row select { width: auto; margin-top: 6px; }
+.membership-row .row input { margin-top: 6px; }
+fieldset.plain { border: none; padding: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+fieldset.plain:disabled { opacity: 0.75; }
+.notice { border-color: var(--accent-line); background: var(--accent-soft); margin-bottom: 16px; }
+.booking-client { display: block; font-weight: 400; }
+.fold { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
+.fold summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
+.btn.danger { background: var(--load-high); border-color: var(--load-high); color: #fff; }
+.link-btn.danger { color: var(--high-text); }
+.delete-box { width: 100%; margin-top: 8px; padding: 12px; border: 1px solid var(--load-high); border-radius: var(--r-btn); }
+.legal { max-width: 760px; line-height: 1.55; }
+.legal h2 { margin-top: 24px; font-size: 18px; }
+.legal ul { padding-left: 20px; }
+@media (min-width: 700px) {
+  .role-cards { grid-template-columns: 1fr 1fr; }
+  .membership-row { grid-template-columns: 2fr 1fr 2fr auto; align-items: end; }
+}

@@ -20,9 +20,8 @@ export const STATUS = {
 export const pctOf = (x) => `${Math.round(x * 100)}%`;
 export const FREE_TEXT = CANCEL_FREE_MINUTES === 60 ? "1 час" : `${CANCEL_FREE_MINUTES} мин`;
 export const CANCEL_RULE = `Отмена за ${FREE_TEXT} до начала и раньше — вернём 100% на баланс. Позже, но до начала часа — ${pctOf(LATE_CANCEL_REFUND)}, остальное получат зал и сервис. Не пришли и не отменили — ${NO_SHOW_REFUND ? `вернём ${pctOf(NO_SHOW_REFUND)}` : "деньги не вернутся"}: зал держал для вас место.`;
-export const PILOT_CANCEL_RULE = "Отменить можно в любое время до начала часа. Оплата залу на месте по цене брони.";
 
-// Тариф клиента (в пилоте всегда «Без тарифа» — все залы)
+// Тариф клиента
 export const currentTariff = () => TARIFFS.find((t) => t.id === store.tariff());
 
 // Сколько минут до начала часа брони (дни «сегодня» и «завтра» берём из прогноза)
@@ -39,7 +38,6 @@ function freeUntil(b) {
 
 // Пометка под бронью в «Мои визиты»: сколько вернётся или вернулось. left — минут до начала.
 export function visitNote(b, status, left) {
-  if (store.IS_PILOT) return "";
   if (status === "pending" && left >= CANCEL_FREE_MINUTES) return `отмена бесплатно до ${freeUntil(b)}`;
   if (status === "pending" && left > 0) {
     return `до начала ${left} мин: при отмене вернётся ${pctOf(LATE_CANCEL_REFUND)} — ${som(cancelTerms(b.price, left).refund)}`;
@@ -53,14 +51,15 @@ export function visitNote(b, status, left) {
 }
 
 // Условия отмены брони b, если до её начала left минут: { refund, late } или null — отменить нельзя.
-// В пилоте платят залу на месте, денег мы не списывали — отмена без денег.
 export function cancelTermsOf(b, left) {
   if (!b || b.status !== "pending") return null;
-  if (store.IS_PILOT) return left > 0 ? { refund: 0, late: false } : null;
   return cancelTerms(b.price, left);
 }
 
 const avg = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+
+// Часы, когда зал не работает (open_hour — первый час, close_hour — начало последнего)
+export const closedByHours = (gym) => HOURS.filter((h) => h < (gym.open_hour ?? 7) || h > (gym.close_hour ?? 22));
 
 export function clientLogic(site, clock) {
   const gymById = (id) => site.gyms.find((g) => g.id === id);
@@ -86,7 +85,8 @@ export function clientLogic(site, clock) {
     let load = { L: preds[HOURS.indexOf(hour)], source: "ai", minutesAgo: null };
     if (isToday && hour === clock.hour) load = currentLoad(gym, hour, preds, store.peopleNow(gym.id), clock.now);
     const past = isToday && hour < clock.hour;
-    const reason = past ? "past" : closeReason(load.L, hour, settings, bookedCount(gym.id, day, hour));
+    const closed = { ...settings, closed_hours: [...settings.closed_hours, ...closedByHours(gym)] };
+    const reason = past ? "past" : closeReason(load.L, hour, closed, bookedCount(gym.id, day, hour));
     return {
       gym, day, hour, ...load,
       price: visitPrice(gym, load.L, settings),

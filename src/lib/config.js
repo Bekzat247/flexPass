@@ -1,8 +1,7 @@
 // Все параметры платформы в одном месте (docs/SPEC.md §3, §4, §7).
 
-// Пусто → демо-режим (localStorage). Адрес Apps Script (…/exec) → пилотный режим: см. pilot/README.md.
-// Серверный режим (FastAPI + PostgreSQL) включается сам, когда сайт открыт с бэкенда: см. lib/api.js.
-export const PILOT_API_URL = "";
+// Режим сайта: сервер (FastAPI + PostgreSQL) включается сам, когда сайт открыт с бэкенда или с ?api=…
+// (см. lib/api.js), иначе — демо-режим (localStorage этого браузера).
 
 // Формула цены
 export const PRICING = {
@@ -52,3 +51,13 @@ export const TYPE_FILTER = {
   gym: ["gym", "gym_pool"], pool: ["pool", "gym_pool"], yoga: ["yoga"],
   boxing: ["boxing"], dance: ["dance"], pilates: ["pilates"],
 };
+
+// Аккаунт (шаг 28): районы Бишкека и фитнес-профиль клиента — те же значения, что в backend/app/auth.py.
+// Здоровье, вес, рост не собираем.
+export const DISTRICTS = ["Центр", "Золотой квадрат", "Джал", "Асанбай", "Восток-5", "Аламедин-1", "7 мкр", "11 мкр", "Другой"];
+export const GOALS = { fit: "Быть в форме", strength: "Сила", endurance: "Выносливость", flexibility: "Гибкость", stress: "Снять стресс" };
+export const INTERESTS = { fitness: "Фитнес", yoga: "Йога", pilates: "Пилатес" };
+export const TIMES = { morning: "Утро (7–11)", day: "День (11–17)", evening: "Вечер (17–23)" };
+export const CATEGORIES = { fitness: "Фитнес", yoga: "Йога", pilates: "Пилатес" };
+export const PASSWORD_MIN = 8;
+export const MIN_AGE = 16;

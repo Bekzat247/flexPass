@@ -29,10 +29,9 @@ export function normalizeCode(raw) {
 // ---------- Деньги ----------
 
 // Неявки и поздние отмены (§2.1 п.5): у сервиса остаётся часть цены (половина — клиенту на баланс),
-// и она делится как за визит. В пилоте оплата на месте — без денег.
+// и она делится как за визит.
 // statusOf(b) — статус брони с учётом «не пришёл».
 function keptVisits(gymId, statusOf) {
-  if (store.IS_PILOT) return [];
   return store.bookings().filter((b) => b.gym_id === gymId)
     .map((b) => ({ b, status: statusOf(b) }))
     .filter((x) => x.status === "no_show" || x.status === "late_cancel")

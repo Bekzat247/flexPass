@@ -9,7 +9,7 @@ import BestWeek from "./BestWeek.jsx";
 import * as store from "../../lib/store.js";
 import { HOURS, CLASS_NAMES, TYPE_NAMES } from "../../lib/config.js";
 import { som, pct, hh, shortDate, loadLevel } from "../../lib/format.js";
-import { REASON_TEXT, CANCEL_RULE, PILOT_CANCEL_RULE, currentTariff } from "./logic.js";
+import { REASON_TEXT, CANCEL_RULE, currentTariff } from "./logic.js";
 
 // Код брони «FP-XXXX», которого ещё нет среди броней (в серверном режиме код выдаёт бэкенд)
 function newCode() {
@@ -61,7 +61,13 @@ function GymModalBody({ page, target, onClose, onBooked }) {
   function pickHour(h) { setHour(h); setError(""); }
   function pickBest(d, h) { setDay(d); setHour(h); setError(""); scrollToBook.current = true; }
 
-  async function book() {
+  // Бронировать может только клиент: без входа откроется окно входа, после входа бронь продолжится
+  function book() {
+    setError("");
+    store.withLogin("client", doBook);
+  }
+
+  async function doBook() {
     const x = page.slot(gym, day, hour);
     const tariff = currentTariff();
     // Проверки (docs/SPEC.md §2.1): тариф, час открыт и квота, баланс
@@ -74,7 +80,7 @@ function GymModalBody({ page, target, onClose, onBooked }) {
     if (x.price !== sel.price) {
       return setError(`Цена изменилась, пока вы выбирали: теперь ${som(x.price)}. Нажмите «Забронировать» ещё раз.`);
     }
-    if (!store.IS_PILOT && store.balance() < x.price) return setError(`Не хватает ${som(x.price - store.balance())}. Нажмите «Пополнить».`);
+    if (store.balance() < x.price) return setError(`Не хватает ${som(x.price - store.balance())}. Нажмите «Пополнить».`);
 
     const booking = { code: store.IS_SERVER ? null : newCode(), gym_id: gym.id, date: day, hour, price: x.price };
     setBusy(true);
@@ -119,7 +125,7 @@ function GymModalBody({ page, target, onClose, onBooked }) {
       </div>
       {/* Правило отмены — до кнопки, чтобы клиент видел его заранее (docs/SPEC.md §2.1). В пилоте — без денег. */}
       <p className="muted small" id="mRule" style={{ marginTop: 16 }}>
-        {`Цена фиксируется в момент брони. ${store.IS_PILOT ? PILOT_CANCEL_RULE : CANCEL_RULE}`}
+        {`Цена фиксируется в момент брони. ${CANCEL_RULE}`}
       </p>
       <div id="mError" className="error">{error}</div>
       <button id="mBook" ref={bookRef} className="btn big" disabled={!sel || busy} onClick={book}>

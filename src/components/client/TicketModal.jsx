@@ -33,7 +33,7 @@ function Ticket({ page, b, onClose }) {
         <div><span className="muted">Время</span><b>{page.dayWord(b.date)} {shortDate(b.date)}, {hh(b.hour)}–{hh(b.hour + 1)}</b></div>
         <div>
           <span className="muted">Цена</span>
-          <b>{som(b.price)} <span className="muted small">{store.IS_PILOT ? "оплата на месте" : "зафиксирована"}</span></b>
+          <b>{som(b.price)} <span className="muted small">зафиксирована</span></b>
         </div>
       </div>
       <p className="muted small" style={{ marginTop: 8 }}>В QR: <code id="tQrText">{qrText}</code></p>
