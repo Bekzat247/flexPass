@@ -88,7 +88,7 @@
    "title": "Payouts",
    "csv": "Download CSV report",
    "period": "Week {from}–{to} · payout to the gym {pay}",
-   "howItWorks": "The client pays us when booking; we pay the gym once a week based on this report. The report lists “checked in”, “no-show” and “late cancellation” visits: for a no-show or a late cancellation the client gets half the price back, and the other half is split as for a visit — the gym gets its share. The demo uses no real money.",
+   "howItWorks": "The client pays us when booking; we pay the gym once a week based on this report. The report lists “checked in”, “no-show” and “late cancellation” visits: for a no-show or a late cancellation the client gets half the price back, and the other half is split as for a visit — the gym gets its share. No real money yet: the bank is not connected.",
    "col": {
     "week": "Week",
     "visits": "Visits",
@@ -744,7 +744,7 @@
    "full": "No places",
    "fullNext": "No places; next free time — {time}",
    "range": "this gym: {range}",
-   "closedNow": "Closed now · open 07:00–22:00",
+   "closedNow": "Closed now · open {hours}",
    "nextAt": "{day} at {time} · this gym: {range}",
    "tomorrowAt": "tomorrow {time}",
    "srcGym": "gym data, {min} min ago",
@@ -765,7 +765,8 @@
    "pickTime": "choose {time}",
    "chooseHour": "Choose an hour",
    "noHoursToday": "No hours left today — open “Tomorrow”.",
-   "bookFor": "Book for {price}"
+   "bookFor": "Book for {price}",
+   "hours": "open {hours}"
   },
   "chart": {
    "price": "Price, som",
@@ -822,9 +823,12 @@
    "balance": "Your balance",
    "tariff": "Plan: {name}",
    "gymOwner": "You're signed in as a gym owner. Bookings are made by clients — your dashboard: <link>Gym</link>.",
-   "browseFree": "You can browse gyms and prices without logging in",
+   "browseFree": "You can browse gyms, the map and forecasts without signing up.",
    "quick": "Quick actions",
-   "topUp": "Top up"
+   "topUp": "Top up",
+   "guestTitle": "One balance for gyms in Bishkek",
+   "guestPitch": "Pay per visit, not a month in advance. AI shows when a gym is quiet — those hours are cheaper.",
+   "signUp": "Sign up"
   }
  },
  "pay": {
@@ -900,7 +904,7 @@
  "banner": {
   "real": "Gym data is real",
   "synthetic": "Example gyms are made up; their numbers are synthetic data",
-  "server": " · FlexPass server: bookings and money in a PostgreSQL database",
+  "server": " · bookings and balance are saved on the FlexPass server",
   "demo": " · demo: everything is stored in this browser only",
   "demoDay": " · demo day {date} (the forecast was not made for today)",
   "noServer": "No connection to the FlexPass server: {msg}"
@@ -1035,7 +1039,7 @@
   "bad_email": "Check the email, e.g. name@gmail.com.",
   "bad_file": "Only JPG, PNG or PDF, and the file must not be empty.",
   "bad_gym": "Check the gym details: one of the fields is not filled in correctly.",
-  "bad_hour": "The gym is open from 07:00 to 22:00.",
+  "bad_hour": "You can book an hour that starts between 07:00 and 22:00.",
   "bad_login": "Wrong phone, email or password.",
   "bad_method": "Payment method: bank card or e-wallet.",
   "bad_name": "Name: letters only, up to 40 characters.",

@@ -1,6 +1,6 @@
 # FlexPass — фронтенд на React (для разработчика)
 
-Сайт: React 18 + Vite, JavaScript (JSX, без TypeScript), React Router с `HashRouter`. Данные — бэкенд FastAPI + PostgreSQL (серверный режим, [BACKEND.md](BACKEND.md)) или, без него, готовые JSON в `public/data/` и `localStorage` (демо) / Google Таблица (пилот). Как устроено всё целиком (модель, пилот) — в [ARCHITECTURE.md](ARCHITECTURE.md).
+Сайт: React 18 + Vite, JavaScript (JSX, без TypeScript), React Router с `HashRouter`. Данные — бэкенд FastAPI + PostgreSQL (серверный режим, [BACKEND.md](BACKEND.md)) или, без него, готовые JSON в `public/data/` и `localStorage` (демо). Как устроено всё целиком (модель, бэкенд) — в [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Как запустить
 
@@ -75,7 +75,7 @@ src/
 | `revenue.js` | Деньги зала вперёд: оценка дохода по последним 4 неделям (`revenueOutlook`), пустые часы и сколько на них заработать (`emptyHours`). |
 | `store.js` | Хранилище: баланс, тариф, брони, настройки залов, «сейчас в зале». Сервер — бэкенд (`IS_SERVER`), демо — `localStorage`. Функции одни и те же: `book` (возвращает бронь с кодом), `cancel`, `checkIn`, `setPeopleNow`, `saveGymSettings`, пополнение — `createPayment`, `getPayment`, `finishTestPayment`, `payments` (чеки); аккаунт — `user`, `role`, `signIn`, `register`, `withLogin(роль, действие)`… |
 | `api.js` | Серверный режим: адрес API (`API_BASE`, `IS_SERVER`) и `api(path, {method, body, token})`. Ошибка бэкенда — код (`error`) и числа; текст для человека: по-русски — точный текст сервера, на KY/EN — `err.<код>` из словаря. |
-| `format.js` | Форматы: `som` (через `num` и словарь), `pct`, `hh`, `shortDate`, `weekday`, уровень загрузки (`loadLevel`, `loadText`), цвета темы для графиков (`COLORS`). |
+| `format.js` | Форматы: `som` (через `num` и словарь), `pct`, `hh`, `workHours` (часы работы зала «07:00–23:00» — одна функция для карточки, окна зала и кабинета), `shortDate`, `weekday`, уровень загрузки (`loadLevel`, `loadText`), цвета темы для графиков (`COLORS`). |
 | `chartTheme.js` | Chart.js: регистрация и цвета текущей темы (`applyChartTheme`). |
 
 ### `src/hooks/`

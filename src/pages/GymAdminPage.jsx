@@ -7,6 +7,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { HOURS, CLASS_NAMES, TYPE_NAMES, districtName } from "../lib/config.js";
 import { loadSiteData, loadAiData } from "../lib/data.js";
 import { t } from "../i18n/index.js";
+import { workHours } from "../lib/format.js";
 import * as store from "../lib/store.js";
 import { useLoad } from "../hooks/useSiteData.js";
 import { useStore } from "../hooks/useStore.js";
@@ -97,7 +98,7 @@ function Dashboard({ site, gym, tab, canManage }) {
   const today = visits.filter((v) => v.date === clock.date);
   const month = visits.filter((v) => v.date.slice(0, 7) === clock.date.slice(0, 7));
 
-  const hours = `${String(gym.open_hour ?? 7).padStart(2, "0")}:00–${String((gym.close_hour ?? 22) + 1).padStart(2, "0")}:00`;
+  const hours = workHours(gym);
   // На вкладке «Брони и вход» — сразу к делу; прокрутка наверх при смене вкладки
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
   const info = t("admin.info", {

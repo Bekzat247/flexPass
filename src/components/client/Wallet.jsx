@@ -24,10 +24,11 @@ export default function Wallet({ page, onTopUp }) {
   const topUp = () => store.withLogin("client", onTopUp);
   return (
     <>
-      <h1 className="hello-title">{client ? t("client.wallet.helloName", { name: u.first_name }) : t("client.wallet.hello")}</h1>
+      {/* Гость видит, что такое FlexPass; вошедший — приветствие и баланс */}
+      <h1 className="hello-title">{client ? t("client.wallet.helloName", { name: u.first_name }) : u ? t("client.wallet.hello") : t("client.wallet.guestTitle")}</h1>
       <section className="home-top">
         <div className="card wallet">
-          <div className="muted small" id="balanceLabel">{t("client.wallet.balance")}</div>
+          {u && <div className="muted small" id="balanceLabel">{t("client.wallet.balance")}</div>}
           {client ? (
             <>
               <div className="balance" id="balance">{som(store.balance())}</div>
@@ -40,11 +41,12 @@ export default function Wallet({ page, onTopUp }) {
             <p className="small" style={{ marginTop: 8 }}>{tr("client.wallet.gymOwner", {}, { link: (kids) => <Link to="/gym">{kids}</Link> })}</p>
           ) : (
             <>
-              <div className="balance" id="balance">—</div>
+              <p className="guest-pitch">{t("client.wallet.guestPitch")}</p>
               <div className="wallet-meta">
-                <button className="btn small" onClick={() => store.askLogin("client", null, "login")}>{t("client.logIn")}</button>
-                <span className="small">{t("client.wallet.browseFree")}</span>
+                <button className="btn small" onClick={() => store.askLogin(null, null, "role")}>{t("client.wallet.signUp")}</button>
+                <button className="btn small ghost" onClick={() => store.askLogin("client", null, "login")}>{t("client.logIn")}</button>
               </div>
+              <p className="small muted" style={{ marginTop: 8 }}>{t("client.wallet.browseFree")}</p>
             </>
           )}
         </div>

@@ -10,7 +10,7 @@ import * as store from "../../lib/store.js";
 import { visitPrice } from "../../lib/pricing.js";
 import { bestTime, openHours } from "../../lib/forecast.js";
 import { HOURS, CLASS_NAMES, TYPE_NAMES, districtName } from "../../lib/config.js";
-import { som, pct, hh, shortDate, loadLevel } from "../../lib/format.js";
+import { som, pct, hh, shortDate, loadLevel, workHours } from "../../lib/format.js";
 import { t, tr } from "../../i18n/index.js";
 import { EXAMPLE_NOTE } from "../map/MapCard.jsx";
 import { REASON_TEXT, cancelRule, currentTariff } from "./logic.js";
@@ -61,7 +61,7 @@ function GymModalBody({ page, ai, target, onClose, onBooked }) {
   // Лучшее время выбранного дня: самые свободные часы подряд (прогноз AI), только ещё не начавшиеся
   const best = bestTime(slots.map((x) => x.L), openHours(gym, s.closed_hours), (h) => day === site.today && h <= page.clock.hour);
   const sub = [CLASS_NAMES[gym.class], TYPE_NAMES[gym.type], t("unit.som", { n: `${s.price_min}–${s.price_max}` }),
-    t("client.gym.capacity", { n: gym.capacity })].join(" · ")
+    t("client.gym.capacity", { n: gym.capacity }), t("client.gym.hours", { hours: workHours(gym) })].join(" · ")
     + (gym.forecast_from ? ` · ${t("client.gym.forecastFrom", { name: gym.forecast_from.name })}` : "");
 
   function pickDay(d) { setDay(d); setHour(null); setError(""); }

@@ -26,7 +26,6 @@ backend/.env
 backend/.secrets/
 # PostgreSQL, cloudflared и логи (backend\setup.ps1 кладёт их рядом с репозиторием, но на всякий случай)
 runtime/
-e2e-shots/
 .pytest_cache/
 
 # Настройки Claude Code на этом компьютере

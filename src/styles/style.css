@@ -669,3 +669,6 @@ label.check.method { padding-top: 6px; }
   .topbar nav { order: 4; }
   .lang-pick button { min-width: 36px; }
 }
+
+/* Шаг 35: гость на главной — что такое FlexPass, «Регистрация» и «Войти» */
+.guest-pitch { margin: 0 0 12px; font-size: 16px; line-height: 1.45; }

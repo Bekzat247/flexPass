@@ -3,7 +3,7 @@
 import LoadRing from "../LoadRing.jsx";
 import * as store from "../../lib/store.js";
 import { CLASS_NAMES, TYPE_NAMES, districtName } from "../../lib/config.js";
-import { som, hh, loadLevel, loadText } from "../../lib/format.js";
+import { som, hh, loadLevel, loadText, workHours } from "../../lib/format.js";
 import { t } from "../../i18n/index.js";
 import { EXAMPLE_NOTE } from "../map/MapCard.jsx";
 
@@ -35,10 +35,10 @@ function NowBody({ page, gym, now, nextOpen, nextText, range }) {
 }
 
 // Ночью: «Сейчас закрыто» и цена ближайшего часа, который можно купить
-function NightBody({ page, nextOpen, range }) {
+function NightBody({ page, gym, nextOpen, range }) {
   return (
     <>
-      <div className="load-line muted">{t("client.card.closedNow")}</div>
+      <div className="load-line muted">{t("client.card.closedNow", { hours: workHours(gym) })}</div>
       {nextOpen && (
         <div>
           <div className="price-now soon">{som(nextOpen.price)}</div>
@@ -68,7 +68,7 @@ export default function GymCard({ page, gym, onOpen }) {
     const next = nextOpen || ups[0];
     L = next ? next.L : 0;
     src = next ? t("client.card.srcAiAt", { time: hh(next.hour) }) : t("client.aiForecast");
-    body = <NightBody page={page} nextOpen={nextOpen} range={range} />;
+    body = <NightBody page={page} gym={gym} nextOpen={nextOpen} range={range} />;
   }
 
   return (
