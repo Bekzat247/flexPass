@@ -2,8 +2,8 @@
  "source": "OpenStreetMap (Overpass API)",
  "license": "ODbL — © OpenStreetMap contributors",
  "license_url": "https://www.openstreetmap.org/copyright",
- "note": "Реальные места. Название, адрес, контакты и часы — как в OSM. Загрузки и цен нет: места не подключены к FlexPass. Места без названия не включены.",
- "fetched_at": "2026-12-15T21:15:10+06:00",
+ "note": "Реальные места: фитнес, йога, пилатес. Название, адрес, контакты и часы — как в OSM. Загрузки и цен нет: места не подключены к FlexPass. Места без названия не включены.",
+ "fetched_at": "2026-12-16T03:29:28+06:00",
  "bbox": [
   42.79,
   74.46,
@@ -11,15 +11,15 @@
   74.72
  ],
  "categories": {
-  "fitness": "Фитнес и тренажёрный зал",
+  "fitness": "Фитнес: зал и студия",
   "yoga": "Йога",
-  "pilates": "Пилатес",
-  "studio": "Студия: танцы, растяжка",
-  "sport_club": "Спортклуб: единоборства, бассейн, спорткомплекс"
+  "pilates": "Пилатес"
  },
  "counts": {
   "found": 190,
   "excluded": {
+   "пока_не_берём_sport_club": 49,
+   "пока_не_берём_dance": 7,
    "не_место_для_занятий": 3,
    "не_для_разовых_визитов": 17,
    "без_названия": 34,
@@ -29,14 +29,12 @@
    "закрытый_доступ": 1,
    "магазин_офис_клиника": 1
   },
-  "duplicates": 4,
-  "places": 101,
+  "duplicates": 1,
+  "places": 48,
   "by_category": {
-   "fitness": 41,
+   "fitness": 46,
    "yoga": 2,
-   "pilates": 0,
-   "studio": 9,
-   "sport_club": 49
+   "pilates": 0
   }
  },
  "places": [
@@ -233,6 +231,23 @@
    "source": "osm"
   },
   {
+   "id": "osm-n4724156806",
+   "osm": "node/4724156806",
+   "name": "FT Фитнес-студия",
+   "category": "fitness",
+   "sports": [
+    "fitness"
+   ],
+   "address": "улица Суюмбаева Ахматбека, 142/1",
+   "phone": "+996 702 72 17 04",
+   "website": null,
+   "instagram": null,
+   "opening_hours": null,
+   "lat": 42.87678,
+   "lon": 74.62211,
+   "source": "osm"
+  },
+  {
    "id": "osm-n3448070856",
    "osm": "node/3448070856",
    "name": "Gym and Roll",
@@ -245,6 +260,21 @@
    "opening_hours": null,
    "lat": 42.87755,
    "lon": 74.63808,
+   "source": "osm"
+  },
+  {
+   "id": "osm-n2554106014",
+   "osm": "node/2554106014",
+   "name": "Health Club",
+   "category": "fitness",
+   "sports": [],
+   "address": "улица Иманалиев",
+   "phone": null,
+   "website": null,
+   "instagram": null,
+   "opening_hours": null,
+   "lat": 42.80545,
+   "lon": 74.60592,
    "source": "osm"
   },
   {
@@ -460,6 +490,21 @@
    "source": "osm"
   },
   {
+   "id": "osm-n1916678153",
+   "osm": "node/1916678153",
+   "name": "Pump Iron",
+   "category": "fitness",
+   "sports": [],
+   "address": null,
+   "phone": null,
+   "website": null,
+   "instagram": null,
+   "opening_hours": null,
+   "lat": 42.83336,
+   "lon": 74.61003,
+   "source": "osm"
+  },
+  {
    "id": "osm-n7047886810",
    "osm": "node/7047886810",
    "name": "Skygym.kg",
@@ -663,6 +708,23 @@
    "source": "osm"
   },
   {
+   "id": "osm-w48211719",
+   "osm": "way/48211719",
+   "name": "Стронг",
+   "category": "fitness",
+   "sports": [
+    "multi"
+   ],
+   "address": "Курманжан Датка улица",
+   "phone": null,
+   "website": null,
+   "instagram": null,
+   "opening_hours": null,
+   "lat": 42.89052,
+   "lon": 74.63405,
+   "source": "osm"
+  },
+  {
    "id": "osm-w753385940",
    "osm": "way/753385940",
    "name": "тренажерный зал 12 gym fit",
@@ -690,6 +752,23 @@
    "opening_hours": null,
    "lat": 42.84389,
    "lon": 74.57709,
+   "source": "osm"
+  },
+  {
+   "id": "osm-n2790170707",
+   "osm": "node/2790170707",
+   "name": "Фитнес Студия \"Богема\"",
+   "category": "fitness",
+   "sports": [
+    "yoga"
+   ],
+   "address": "улица Юсуп Абдрахманов, 176/1",
+   "phone": "+996 312 299319;0551 299 319;0770 299319;0705 299319",
+   "website": "http://ok.ru/fs.bogema",
+   "instagram": null,
+   "opening_hours": "09:00-21:00",
+   "lat": 42.87326,
+   "lon": 74.61043,
    "source": "osm"
   },
   {
@@ -724,929 +803,6 @@
    "opening_hours": null,
    "lat": 42.83391,
    "lon": 74.62592,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w88543140",
-   "osm": "way/88543140",
-   "name": "9а, Силуэт",
-   "category": "studio",
-   "sports": [],
-   "address": null,
-   "phone": "+996 555 994 388",
-   "website": "http://www.siluetdance.studio/",
-   "instagram": null,
-   "opening_hours": "Mo-Sa 09:00-21:00",
-   "lat": 42.83569,
-   "lon": 74.61208,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n1846391382",
-   "osm": "node/1846391382",
-   "name": "Ballroom",
-   "category": "studio",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.82646,
-   "lon": 74.62756,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n5550334574",
-   "osm": "node/5550334574",
-   "name": "DeLuxe",
-   "category": "studio",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": "Mo-Sa,PH 15:00-22:30",
-   "lat": 42.8283,
-   "lon": 74.61155,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n4724156806",
-   "osm": "node/4724156806",
-   "name": "FT Фитнес-студия",
-   "category": "studio",
-   "sports": [
-    "fitness"
-   ],
-   "address": "улица Суюмбаева Ахматбека, 142/1",
-   "phone": "+996 702 72 17 04",
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.87678,
-   "lon": 74.62211,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n3257760342",
-   "osm": "node/3257760342",
-   "name": "Керемет-стиль танцевальная студия",
-   "category": "studio",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.84971,
-   "lon": 74.61987,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n3501164815",
-   "osm": "node/3501164815",
-   "name": "Студия танцев Арабика",
-   "category": "studio",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.84374,
-   "lon": 74.58796,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n1408314196",
-   "osm": "node/1408314196",
-   "name": "Танцевально-спортивный клуб \"Мария\"",
-   "category": "studio",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.87112,
-   "lon": 74.63353,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n1482533461",
-   "osm": "node/1482533461",
-   "name": "Театр дэнсхолл",
-   "category": "studio",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": "teatr.dancehall",
-   "opening_hours": null,
-   "lat": 42.87613,
-   "lon": 74.58501,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n2790170707",
-   "osm": "node/2790170707",
-   "name": "Фитнес Студия \"Богема\"",
-   "category": "studio",
-   "sports": [
-    "yoga"
-   ],
-   "address": "улица Юсуп Абдрахманов, 176/1",
-   "phone": "+996 312 299319;0551 299 319;0770 299319;0705 299319",
-   "website": "http://ok.ru/fs.bogema",
-   "instagram": null,
-   "opening_hours": "09:00-21:00",
-   "lat": 42.87326,
-   "lon": 74.61043,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n1838564214",
-   "osm": "node/1838564214",
-   "name": "Achilles",
-   "category": "sport_club",
-   "sports": [
-    "gymnastics"
-   ],
-   "address": "Пушкин көчөсү, 125",
-   "phone": "+996 700 400 100",
-   "website": null,
-   "instagram": null,
-   "opening_hours": "Mo-Sa 09:00-21:00; Su off",
-   "lat": 42.87904,
-   "lon": 74.58588,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n3330074266",
-   "osm": "node/3330074266",
-   "name": "Cerber (Цербер)",
-   "category": "sport_club",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.83812,
-   "lon": 74.62524,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w88392594",
-   "osm": "way/88392594",
-   "name": "Family Sport",
-   "category": "sport_club",
-   "sports": [],
-   "address": "Ахунбаева Исы улица, 2/4",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.84217,
-   "lon": 74.63847,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n9129321742",
-   "osm": "node/9129321742",
-   "name": "Ferrum Boxing",
-   "category": "sport_club",
-   "sports": [
-    "fitness",
-    "crossfit"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": "Mo-Sa 07:00-23:00",
-   "lat": 42.81567,
-   "lon": 74.63941,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n2554106014",
-   "osm": "node/2554106014",
-   "name": "Health Club",
-   "category": "sport_club",
-   "sports": [],
-   "address": "улица Иманалиев",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.80545,
-   "lon": 74.60592,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w174763996",
-   "osm": "way/174763996",
-   "name": "Milenium",
-   "category": "sport_club",
-   "sports": [],
-   "address": "3 микрайон, 14/1а",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.83797,
-   "lon": 74.61741,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n1916678153",
-   "osm": "node/1916678153",
-   "name": "Pump Iron",
-   "category": "sport_club",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.83336,
-   "lon": 74.61003,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n4684948158",
-   "osm": "node/4684948158",
-   "name": "smile.kg",
-   "category": "sport_club",
-   "sports": [
-    "climbing"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.85752,
-   "lon": 74.62752,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n3274205041",
-   "osm": "node/3274205041",
-   "name": "Viola",
-   "category": "sport_club",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.83814,
-   "lon": 74.60597,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w633813454",
-   "osm": "way/633813454",
-   "name": "Академия борьбы Изабековых",
-   "category": "sport_club",
-   "sports": [],
-   "address": "улица Суванбердиева Тургунбека, 100",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.84679,
-   "lon": 74.61311,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n8080675618",
-   "osm": "node/8080675618",
-   "name": "Академия Джиу Джитсу",
-   "category": "sport_club",
-   "sports": [],
-   "address": "Геологический переулок",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": "Mo-Sa 09:00-22:00",
-   "lat": 42.85826,
-   "lon": 74.61156,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n10862048107",
-   "osm": "node/10862048107",
-   "name": "Академия дзюдо",
-   "category": "sport_club",
-   "sports": [
-    "judo"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.8466,
-   "lon": 74.61405,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w179414573",
-   "osm": "way/179414573",
-   "name": "Ариет",
-   "category": "sport_club",
-   "sports": [
-    "gymnastics"
-   ],
-   "address": "Ленина проспект, 100",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.88086,
-   "lon": 74.68645,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n11893165470",
-   "osm": "node/11893165470",
-   "name": "Баатыр",
-   "category": "sport_club",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.84883,
-   "lon": 74.54187,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n1956373473",
-   "osm": "node/1956373473",
-   "name": "Бассейн 69",
-   "category": "sport_club",
-   "sports": [
-    "swimming"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.85916,
-   "lon": 74.60687,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n2065381457",
-   "osm": "node/2065381457",
-   "name": "Бассейн «Aquastars»",
-   "category": "sport_club",
-   "sports": [
-    "swimming"
-   ],
-   "address": null,
-   "phone": "(312) 890257",
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.87847,
-   "lon": 74.66854,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w58986611",
-   "osm": "way/58986611",
-   "name": "Бассейн ДСК",
-   "category": "sport_club",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.82965,
-   "lon": 74.61746,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w106509710",
-   "osm": "way/106509710",
-   "name": "бассейн Жаштык",
-   "category": "sport_club",
-   "sports": [
-    "swimming"
-   ],
-   "address": "улица Малдыбаев, 1",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.83615,
-   "lon": 74.59895,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w127215302",
-   "osm": "way/127215302",
-   "name": "Бассейн института физкультуры",
-   "category": "sport_club",
-   "sports": [
-    "swimming"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.84462,
-   "lon": 74.61282,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w336325657",
-   "osm": "way/336325657",
-   "name": "Бассейн комплекса Ала-Тоо",
-   "category": "sport_club",
-   "sports": [
-    "swimming"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.82694,
-   "lon": 74.6001,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n10758458458",
-   "osm": "node/10758458458",
-   "name": "Бассейн Парус",
-   "category": "sport_club",
-   "sports": [
-    "swimming"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.83997,
-   "lon": 74.56697,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n2277098932",
-   "osm": "node/2277098932",
-   "name": "Бассейн «Радуга»",
-   "category": "sport_club",
-   "sports": [
-    "swimming"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.81481,
-   "lon": 74.63567,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w155248185",
-   "osm": "way/155248185",
-   "name": "Бассейн Тартуга",
-   "category": "sport_club",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.8444,
-   "lon": 74.5994,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n1702303484",
-   "osm": "node/1702303484",
-   "name": "Дельфин",
-   "category": "sport_club",
-   "sports": [
-    "swimming"
-   ],
-   "address": "Молодой Гвардии бульвар, 2",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.86783,
-   "lon": 74.57394,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n4215726378",
-   "osm": "node/4215726378",
-   "name": "Дзюдо",
-   "category": "sport_club",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.89292,
-   "lon": 74.5969,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w151486438",
-   "osm": "way/151486438",
-   "name": "Динамо",
-   "category": "sport_club",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.83922,
-   "lon": 74.59119,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n1966243725",
-   "osm": "node/1966243725",
-   "name": "ДСК",
-   "category": "sport_club",
-   "sports": [
-    "swimming"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.82955,
-   "lon": 74.61732,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w1447339857",
-   "osm": "way/1447339857",
-   "name": "Жаштык Арена",
-   "category": "sport_club",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.87857,
-   "lon": 74.5971,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w130503664",
-   "osm": "way/130503664",
-   "name": "\"К2\" спорт клуб",
-   "category": "sport_club",
-   "sports": [],
-   "address": "Бакаева улица, 121",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.83911,
-   "lon": 74.57591,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n4724156804",
-   "osm": "node/4724156804",
-   "name": "Карате-до",
-   "category": "sport_club",
-   "sports": [
-    "karate"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.87643,
-   "lon": 74.62383,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n4708003030",
-   "osm": "node/4708003030",
-   "name": "Карате Центр",
-   "category": "sport_club",
-   "sports": [
-    "karate"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.85508,
-   "lon": 74.61035,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n1929275104",
-   "osm": "node/1929275104",
-   "name": "Карвен Клуб",
-   "category": "sport_club",
-   "sports": [],
-   "address": "улица Гоголя, 77",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.87176,
-   "lon": 74.62113,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n4438883026",
-   "osm": "node/4438883026",
-   "name": "Киокушинкай каратэ",
-   "category": "sport_club",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.91922,
-   "lon": 74.60152,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n4185135579",
-   "osm": "node/4185135579",
-   "name": "Кожомкул",
-   "category": "sport_club",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.90324,
-   "lon": 74.61274,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w25487186",
-   "osm": "way/25487186",
-   "name": "Кожомкул атындагы спорт сарайы",
-   "category": "sport_club",
-   "sports": [
-    "multi"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.87819,
-   "lon": 74.59465,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n1684888266",
-   "osm": "node/1684888266",
-   "name": "Максимум",
-   "category": "sport_club",
-   "sports": [
-    "swimming"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.8803,
-   "lon": 74.58635,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n4441529620",
-   "osm": "node/4441529620",
-   "name": "Престиж спорт клуб",
-   "category": "sport_club",
-   "sports": [],
-   "address": "улица Токтогула, 93",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.87238,
-   "lon": 74.60773,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n5866525798",
-   "osm": "node/5866525798",
-   "name": "Рослов-Клуб",
-   "category": "sport_club",
-   "sports": [
-    "box"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.87493,
-   "lon": 74.62463,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n5681525851",
-   "osm": "node/5681525851",
-   "name": "Спорт клуб Пульс",
-   "category": "sport_club",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.85658,
-   "lon": 74.62604,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w88392492",
-   "osm": "way/88392492",
-   "name": "Спортивно-оздоровительный центр профсоюзов КР",
-   "category": "sport_club",
-   "sports": [],
-   "address": "улица Михаил Фрунзе, 501",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.88141,
-   "lon": 74.59874,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n8108414943",
-   "osm": "node/8108414943",
-   "name": "Спортивный клуб Respect",
-   "category": "sport_club",
-   "sports": [],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.83038,
-   "lon": 74.62615,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w167491928",
-   "osm": "way/167491928",
-   "name": "Спортивный комплекс ГУГССО МВД КР",
-   "category": "sport_club",
-   "sports": [
-    "multi"
-   ],
-   "address": "улица Матросова, 7/2",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.85628,
-   "lon": 74.61956,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w106669106",
-   "osm": "way/106669106",
-   "name": "Спортивный комплекс Динамо",
-   "category": "sport_club",
-   "sports": [],
-   "address": "Таш-Кумырская улица, 2",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.84089,
-   "lon": 74.58999,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w48211719",
-   "osm": "way/48211719",
-   "name": "Стронг",
-   "category": "sport_club",
-   "sports": [
-    "multi"
-   ],
-   "address": "Курманжан Датка улица",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.89052,
-   "lon": 74.63405,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n3270766311",
-   "osm": "node/3270766311",
-   "name": "Универсал",
-   "category": "sport_club",
-   "sports": [
-    "mixed_martial_arts"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": "Mo-Su 15:00-22:00",
-   "lat": 42.84158,
-   "lon": 74.6011,
-   "source": "osm"
-  },
-  {
-   "id": "osm-n10288569209",
-   "osm": "node/10288569209",
-   "name": "Фабрика Здоровья/Бокс, Кикбоксинг",
-   "category": "sport_club",
-   "sports": [],
-   "address": null,
-   "phone": "0551436535",
-   "website": "http://www.Instagram.com/zimnyrobert",
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.82983,
-   "lon": 74.62738,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w638275521",
-   "osm": "way/638275521",
-   "name": "Физкультурно-оздоровительный комплекс \"Газпром-детям\"",
-   "category": "sport_club",
-   "sports": [
-    "multi"
-   ],
-   "address": "Жайыл баатыра улица, 66",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.82636,
-   "lon": 74.54873,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w154830024",
-   "osm": "way/154830024",
-   "name": "ФОК - 1",
-   "category": "sport_club",
-   "sports": [],
-   "address": "улица Жукеева-Пудовкина, 41А",
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.85013,
-   "lon": 74.61543,
-   "source": "osm"
-  },
-  {
-   "id": "osm-w106677232",
-   "osm": "way/106677232",
-   "name": "Центр отдыха Тартуга",
-   "category": "sport_club",
-   "sports": [
-    "swimming"
-   ],
-   "address": null,
-   "phone": null,
-   "website": null,
-   "instagram": null,
-   "opening_hours": null,
-   "lat": 42.8444,
-   "lon": 74.59946,
    "source": "osm"
   }
  ]
