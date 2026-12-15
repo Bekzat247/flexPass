@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import * as store from "../../lib/store.js";
 import GymFields from "../auth/GymFields.jsx";
+import { t } from "../../i18n/index.js";
 
 const CATEGORY = { gym: "fitness", yoga: "yoga", pilates: "pilates" };
 const MAX_FILE = 5 * 1024 * 1024;
@@ -32,7 +33,7 @@ export default function GymProfile({ gym }) {
     e.preventDefault();
     try {
       await store.saveGymProfile({ ...form, legal: { org_name: form.legal.org_name, inn: form.legal.inn, license_no: form.legal.license_no } });
-      setMsg({ cls: "ok", text: "Сохранено." });
+      setMsg({ cls: "ok", text: t("admin.profile.saved") });
     } catch (err) {
       setMsg({ cls: "warn", text: err.message });
     }
@@ -41,34 +42,34 @@ export default function GymProfile({ gym }) {
     const f = e.target.files[0];
     e.target.value = "";
     if (!f) return;
-    if (f.size > MAX_FILE) return setFileMsg({ cls: "warn", text: "Файл больше 5 МБ." });
+    if (f.size > MAX_FILE) return setFileMsg({ cls: "warn", text: t("admin.profile.fileTooBig") });
     try {
       await store.uploadDocument(f);
       const d = await store.myGymDetails();
       setLegal(d.legal);
-      setFileMsg({ cls: "ok", text: "Документ загружен. Его видит только команда FlexPass." });
+      setFileMsg({ cls: "ok", text: t("admin.profile.uploaded") });
     } catch (err) {
       setFileMsg({ cls: "warn", text: err.message });
     }
   }
   return (
     <section className="card" id="secProfile">
-      <h2>Данные зала</h2>
-      {!form ? <p className="muted small">{msg ? msg.text : "Загружаем…"}</p> : (
+      <h2>{t("admin.profile.title")}</h2>
+      {!form ? <p className="muted small">{msg ? msg.text : t("admin.profile.loading")}</p> : (
         <form onSubmit={submit}>
           <GymFields value={form} onChange={setForm} withPrices={false} lockPlace={Boolean(form.place_id)} />
           {msg && <div className={`small ${msg.cls}`} style={{ marginTop: 8 }}>{msg.text}</div>}
-          <button className="btn" style={{ marginTop: 12 }}>Сохранить данные зала</button>
+          <button className="btn" style={{ marginTop: 12 }}>{t("admin.profile.save")}</button>
         </form>
       )}
       <div className="settings" style={{ marginTop: 16 }}>
-        <label>Фото или скан документа (JPG, PNG или PDF до 5 МБ)
+        <label>{t("admin.profile.doc")}
           <input type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" onChange={upload} />
         </label>
         <div className="small">
           {fileMsg ? <span className={fileMsg.cls}>{fileMsg.text}</span>
-            : legal?.has_document ? <span className="ok">Документ загружен.</span>
-              : <span className="muted">Документ не загружен (необязательно, но ускоряет проверку).</span>}
+            : legal?.has_document ? <span className="ok">{t("admin.profile.hasDoc")}</span>
+              : <span className="muted">{t("admin.profile.noDoc")}</span>}
         </div>
       </div>
     </section>

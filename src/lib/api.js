@@ -5,6 +5,8 @@
 //  - сайт на GitHub Pages или npm run dev — адрес API в ссылке: ?api=https://….trycloudflare.com
 //    (браузер его запоминает), ?api=off — забыть и вернуться в демо-режим.
 // Нет ни того, ни другого — демо-режим (localStorage).
+import { has, lang, t } from "../i18n/index.js";
+
 const KEY = "fp_api_url";
 
 function detect() {
@@ -25,11 +27,18 @@ function detect() {
 export const API_BASE = detect();
 export const IS_SERVER = Boolean(API_BASE);
 
-// Ошибка API с текстом для человека (бэкенд отвечает { ok: false, error, message })
+// Ошибка API с текстом для человека. Бэкенд отвечает { ok: false, error: код, message: текст по-русски, …числа }.
+// По-русски показываем точный текст сервера; на кыргызском и английском — текст по коду из словаря (err.<код>).
+function errorText(status, data) {
+  if (typeof data.text === "string") return data.text;   // текст уже на языке сайта (нет связи)
+  const code = data.error;
+  if (code && (lang() !== "ru" || typeof data.message !== "string") && has(`err.${code}`)) return t(`err.${code}`, data);
+  if (typeof data.message === "string" && lang() === "ru") return data.message;
+  return status === 422 ? t("fatal.check") : t("fatal.serverError", { status });
+}
 export class ApiError extends Error {
   constructor(status, data = {}) {
-    const text = typeof data.message === "string" ? data.message
-      : status === 422 ? "Проверьте введённые данные." : `Ошибка сервера (${status}).`;
+    const text = errorText(status, data);
     super(text);
     this.status = status;
     this.code = data.error || null;
@@ -50,7 +59,7 @@ export async function api(path, { method = "GET", body, raw, token } = {}) {
       method, headers, cache: "no-store", body: raw !== undefined ? raw : body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (err) {
-    throw new ApiError(0, { message: `Нет связи с сервером FlexPass (${err.message}).` });
+    throw new ApiError(0, { text: t("fatal.noConnection", { msg: err.message }) });
   }
   const isJson = (res.headers.get("content-type") || "").includes("json");
   if (!res.ok) throw new ApiError(res.status, isJson ? await res.json() : {});

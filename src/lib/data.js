@@ -1,5 +1,6 @@
 // Загрузка JSON из public/data/ (их делает Python) и «сегодня» по времени Бишкека.
 // Серверный режим: залы и прогноз модели — из базы через API (/api/site), остальное — как в демо.
+import { t } from "../i18n/index.js";
 import * as store from "./store.js";
 import { bishkekNow } from "./clock.js";
 import { api } from "./api.js";
@@ -9,7 +10,7 @@ export { bishkekNow };
 export async function loadJSON(name) {
   // BASE_URL — «/flexpass-bishkek/» из vite.config.js: так путь верный и в npm run dev, и на GitHub Pages
   const res = await fetch(`${import.meta.env.BASE_URL}data/${name}`, { cache: "no-cache" });
-  if (!res.ok) throw new Error(`Не удалось загрузить data/${name} (${res.status})`);
+  if (!res.ok) throw new Error(t("fatal.loadFile", { name, status: res.status }));
   return res.json();
 }
 
@@ -22,13 +23,25 @@ export function pickDays(forecast, todayDate) {
   return { today: forecast.days[i], tomorrow: forecast.days[i + 1] || null, isDemoDay };
 }
 
-// Новый зал без своей истории: прогноз похожего примера (forecast_from — его id на сервере) → { id, name }
-function withForecastSource(gyms) {
-  return gyms.map((g) => {
-    if (!g.forecast_from || typeof g.forecast_from === "object") return g;
-    const from = gyms.find((x) => x.id === g.forecast_from);
-    return { ...g, forecast_from: { id: g.forecast_from, name: from ? from.name : g.forecast_from } };
+// Залы-примеры называются на языке сайта («Пример / Мисал / Example: …»): имя читается из словаря при показе.
+// Ключ — русское имя из gyms.json / базы; у подключённых залов имя — их собственное, его не переводим.
+const EXAMPLE_NAMES = { "Пример: фитнес-зал": "fitness", "Пример: студия йоги": "yoga", "Пример: премиум-клуб": "premium" };
+
+// Залы для страниц: имя примера на языке сайта; новый зал без своей истории получает прогноз похожего
+// примера (forecast_from — его id на сервере) → { id, name }
+function prepareGyms(gyms) {
+  const out = gyms.map((g) => {
+    const copy = { ...g };
+    const key = g.is_demo && EXAMPLE_NAMES[g.name];
+    if (key) Object.defineProperty(copy, "name", { get: () => t(`exampleGym.${key}`), enumerable: true });
+    return copy;
   });
+  for (const g of out) {
+    if (!g.forecast_from || typeof g.forecast_from === "object") continue;
+    const id = g.forecast_from;
+    g.forecast_from = { id, get name() { return out.find((x) => x.id === id)?.name || id; } };
+  }
+  return out;
 }
 
 // Всё, что нужно страницам «Клиент» и «Зал».
@@ -36,11 +49,11 @@ export async function loadSiteData() {
   if (store.IS_SERVER) {
     await store.start();
     const { gyms, forecast } = store.serverSite();
-    return { gyms: withForecastSource(gyms), forecast, ...pickDays(forecast, bishkekNow().date) };
+    return { gyms: prepareGyms(gyms), forecast, ...pickDays(forecast, bishkekNow().date) };
   }
   const [gymsFile, forecast] = await Promise.all([loadJSON("gyms.json"), loadJSON("forecast.json")]);
   await store.start(); // демо: проверка неявок по таймеру
-  return { gyms: gymsFile.gyms, forecast, ...pickDays(forecast, bishkekNow().date) };
+  return { gyms: prepareGyms(gymsFile.gyms), forecast, ...pickDays(forecast, bishkekNow().date) };
 }
 
 // «Прогноз AI»: точность модели, проверка на прошлой неделе, оценка на месяц, проверка на реальных данных.

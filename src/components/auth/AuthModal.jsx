@@ -8,7 +8,9 @@ import { Link, useNavigate } from "react-router-dom";
 import Modal from "../Modal.jsx";
 import GymFields, { EMPTY_GYM } from "./GymFields.jsx";
 import { useStore } from "../../hooks/useStore.js";
-import { DISTRICTS, GOALS, INTERESTS, TIMES, PASSWORD_MIN, MIN_AGE } from "../../lib/config.js";
+import { DISTRICTS, districtName, GOALS, INTERESTS, TIMES, PASSWORD_MIN, MIN_AGE, START_BALANCE } from "../../lib/config.js";
+import { som } from "../../lib/format.js";
+import { t, tp, tr } from "../../i18n/index.js";
 
 const MAX_FILE = 5 * 1024 * 1024;
 
@@ -23,16 +25,16 @@ const phoneOk = (s) => {
 function DemoChoice({ store, onDone }) {
   return (
     <>
-      <p>Регистрация работает в серверной версии FlexPass. Здесь — демо: всё хранится только в этом браузере.</p>
+      <p>{t("auth.demo.intro")}</p>
       <div className="role-cards">
         <button className="role-card" onClick={() => { store.demoSignIn("client"); onDone(); }}>
-          <b>Войти как демо-клиент</b><span className="muted small">баланс 1 500 сом, брони и отмены</span>
+          <b>{t("auth.demo.client")}</b><span className="muted small">{t("auth.demo.clientNote", { sum: som(START_BALANCE) })}</span>
         </button>
         <button className="role-card" onClick={() => { store.demoSignIn("gym"); onDone("/gym"); }}>
-          <b>Войти как демо-зал</b><span className="muted small">кабинет зала-примера: «Пришёл», цены, выплаты</span>
+          <b>{t("auth.demo.gym")}</b><span className="muted small">{t("auth.demo.gymNote")}</span>
         </button>
       </div>
-      <p className="muted small" style={{ marginTop: 12 }}>Пометка «демо»: деньги и брони ненастоящие.</p>
+      <p className="muted small" style={{ marginTop: 12 }}>{t("auth.demo.note")}</p>
     </>
   );
 }
@@ -56,13 +58,13 @@ function LoginStep({ store, go, onDone }) {
   }
   return (
     <form className="settings" onSubmit={submit}>
-      <label>Телефон или email<input value={login} onChange={(e) => setLogin(e.target.value)} autoComplete="username" placeholder="+996 555 123 456 или name@gmail.com" required /></label>
-      <label>Пароль<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></label>
+      <label>{t("auth.login.contact")}<input value={login} onChange={(e) => setLogin(e.target.value)} autoComplete="username" placeholder={t("auth.login.contactHint")} required /></label>
+      <label>{t("auth.password")}<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></label>
       <div className="error">{error}</div>
-      <button className="btn big" disabled={busy}>Войти</button>
+      <button className="btn big" disabled={busy}>{t("auth.login.submit")}</button>
       <div className="auth-links">
-        <button type="button" className="link-btn" onClick={() => go({ step: "contact", purpose: "reset" })}>Забыли пароль?</button>
-        <button type="button" className="link-btn" onClick={() => go({ step: "role" })}>Нет аккаунта? Зарегистрироваться</button>
+        <button type="button" className="link-btn" onClick={() => go({ step: "contact", purpose: "reset" })}>{t("auth.login.forgot")}</button>
+        <button type="button" className="link-btn" onClick={() => go({ step: "role" })}>{t("auth.login.noAccount")}</button>
       </div>
     </form>
   );
@@ -71,18 +73,18 @@ function LoginStep({ store, go, onDone }) {
 function RoleStep({ want, go }) {
   return (
     <>
-      {want === "client" && <p className="muted small">Чтобы забронировать или пополнить баланс, нужен аккаунт клиента.</p>}
-      {want === "gym" && <p className="muted small">Управлять залом может только его владелец: зарегистрируйте свой зал.</p>}
+      {want === "client" && <p className="muted small">{t("auth.role.wantClient")}</p>}
+      {want === "gym" && <p className="muted small">{t("auth.role.wantGym")}</p>}
       <div className="role-cards">
         <button className="role-card" onClick={() => go({ step: "contact", purpose: "signup", role: "client" })}>
-          <b>Я клиент</b><span className="muted small">бронирую визиты в разные залы с одного баланса</span>
+          <b>{t("auth.role.client")}</b><span className="muted small">{t("auth.role.clientNote")}</span>
         </button>
         <button className="role-card" onClick={() => go({ step: "contact", purpose: "signup", role: "gym" })}>
-          <b>У меня зал / я владелец бизнеса</b><span className="muted small">продаю пустые часы, сам ставлю цены</span>
+          <b>{t("auth.role.gym")}</b><span className="muted small">{t("auth.role.gymNote")}</span>
         </button>
       </div>
       <div className="auth-links">
-        <button type="button" className="link-btn" onClick={() => go({ step: "login" })}>Уже есть аккаунт? Войти</button>
+        <button type="button" className="link-btn" onClick={() => go({ step: "login" })}>{t("auth.role.haveAccount")}</button>
       </div>
     </>
   );
@@ -95,7 +97,7 @@ function ContactStep({ store, flow, go }) {
   const [busy, setBusy] = useState(false);
   async function submit(e) {
     e.preventDefault();
-    if (channel === "phone" && !phoneOk(login)) return setError("Номер — +996 и 9 цифр, например +996 555 123 456.");
+    if (channel === "phone" && !phoneOk(login)) return setError(t("auth.contact.badPhone"));
     setBusy(true);
     setError("");
     try {
@@ -106,21 +108,21 @@ function ContactStep({ store, flow, go }) {
       setBusy(false);
     }
   }
-  const work = flow.role === "gym" ? "рабочий " : "";
+  const work = flow.role === "gym" ? "Work" : "";   // у зала — рабочий номер / почта
   return (
     <form className="settings" onSubmit={submit}>
       <div className="tabs">
-        <button type="button" className={channel === "phone" ? "pill active" : "pill"} onClick={() => { setChannel("phone"); setLogin(""); }}>Телефон</button>
-        <button type="button" className={channel === "email" ? "pill active" : "pill"} onClick={() => { setChannel("email"); setLogin(""); }}>Email</button>
+        <button type="button" className={channel === "phone" ? "pill active" : "pill"} onClick={() => { setChannel("phone"); setLogin(""); }}>{t("auth.contact.phone")}</button>
+        <button type="button" className={channel === "email" ? "pill active" : "pill"} onClick={() => { setChannel("email"); setLogin(""); }}>{t("auth.contact.email")}</button>
       </div>
       {channel === "phone"
-        ? <label>{`Номер телефона (${work}номер)`}<input type="tel" value={login} onChange={(e) => setLogin(e.target.value)} placeholder="+996 555 123 456" autoComplete="tel" required /></label>
-        : <label>{`Email (${work}почта)`}<input type="email" value={login} onChange={(e) => setLogin(e.target.value)} placeholder="name@gmail.com" autoComplete="email" required /></label>}
-      <p className="muted small">Пришлём код из 6 цифр. {flow.purpose === "reset" ? "По нему зададите новый пароль." : "Один номер или email — один аккаунт."}</p>
+        ? <label>{t(`auth.contact.phoneLabel${work}`)}<input type="tel" value={login} onChange={(e) => setLogin(e.target.value)} placeholder="+996 555 123 456" autoComplete="tel" required /></label>
+        : <label>{t(`auth.contact.emailLabel${work}`)}<input type="email" value={login} onChange={(e) => setLogin(e.target.value)} placeholder="name@gmail.com" autoComplete="email" required /></label>}
+      <p className="muted small">{t("auth.contact.codeHint")} {flow.purpose === "reset" ? t("auth.contact.resetHint") : t("auth.contact.signupHint")}</p>
       <div className="error">{error}</div>
-      <button className="btn big" disabled={busy}>Получить код</button>
+      <button className="btn big" disabled={busy}>{t("auth.contact.submit")}</button>
       <div className="auth-links">
-        <button type="button" className="link-btn" onClick={() => go({ step: flow.purpose === "reset" ? "login" : "role" })}>Назад</button>
+        <button type="button" className="link-btn" onClick={() => go({ step: flow.purpose === "reset" ? "login" : "role" })}>{t("auth.back")}</button>
       </div>
     </form>
   );
@@ -132,8 +134,8 @@ function CodeStep({ store, flow, go }) {
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
   }, []);
   const wait = Math.max(0, Math.ceil((flow.sentAt + flow.sent.resend_in * 1000 - now) / 1000));
   const sms = flow.channel === "phone";
@@ -161,22 +163,22 @@ function CodeStep({ store, flow, go }) {
   }
   return (
     <form className="settings" onSubmit={submit}>
-      <p>Код отправлен на <b>{flow.sent.target}</b>. Он действует {Math.round(flow.sent.expires_in / 60)} минут.</p>
+      <p>{tr("auth.code.sent", { target: flow.sent.target, minutes: tp("auth.code.minutes", Math.round(flow.sent.expires_in / 60)) })}</p>
       {flow.sent.test_mode && (
         <div className="test-code" role="status">
-          <b>{sms ? "Тестовый режим: SMS ещё не подключены" : "Тестовый режим: письма ещё не подключены"}</b>
-          <span>Ваш код: <span className="num">{flow.sent.test_code}</span></span>
+          <b>{sms ? t("auth.code.testSms") : t("auth.code.testEmail")}</b>
+          <span>{tr("auth.code.yourCode", { code: <span className="num">{flow.sent.test_code}</span> })}</span>
         </div>
       )}
-      <label>Код подтверждения
+      <label>{t("auth.code.label")}
         <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric"
-          autoComplete="one-time-code" placeholder="6 цифр" required />
+          autoComplete="one-time-code" placeholder={t("auth.code.placeholder")} required />
       </label>
       <div className="error">{error}</div>
-      <button className="btn big" disabled={busy || code.length !== 6}>Подтвердить</button>
+      <button className="btn big" disabled={busy || code.length !== 6}>{t("auth.code.submit")}</button>
       <div className="auth-links">
-        <button type="button" className="link-btn" disabled={wait > 0} onClick={resend}>{wait > 0 ? `Новый код — через ${wait} с` : "Отправить код ещё раз"}</button>
-        <button type="button" className="link-btn" onClick={() => go({ step: "contact" })}>Изменить {sms ? "номер" : "email"}</button>
+        <button type="button" className="link-btn" disabled={wait > 0} onClick={resend}>{wait > 0 ? t("auth.code.wait", { wait }) : t("auth.code.resend")}</button>
+        <button type="button" className="link-btn" onClick={() => go({ step: "contact" })}>{sms ? t("auth.code.changePhone") : t("auth.code.changeEmail")}</button>
       </div>
     </form>
   );
@@ -189,8 +191,8 @@ function PasswordStep({ store, flow, go, onDone }) {
   const [busy, setBusy] = useState(false);
   async function submit(e) {
     e.preventDefault();
-    if (p1.length < PASSWORD_MIN) return setError(`Пароль — не короче ${PASSWORD_MIN} символов.`);
-    if (p1 !== p2) return setError("Пароли не совпадают.");
+    if (p1.length < PASSWORD_MIN) return setError(t("auth.pass.tooShort", { min: PASSWORD_MIN }));
+    if (p1 !== p2) return setError(t("auth.pass.mismatch"));
     if (flow.purpose === "signup") return go({ step: flow.role === "gym" ? "gym" : "about", password: p1 });
     setBusy(true);
     try {
@@ -203,13 +205,13 @@ function PasswordStep({ store, flow, go, onDone }) {
   }
   return (
     <form className="settings" onSubmit={submit}>
-      <label>{flow.purpose === "reset" ? "Новый пароль" : "Придумайте пароль"}
+      <label>{flow.purpose === "reset" ? t("auth.pass.new") : t("auth.pass.create")}
         <input type="password" value={p1} onChange={(e) => setP1(e.target.value)} autoComplete="new-password" required />
       </label>
-      <label>Повторите пароль<input type="password" value={p2} onChange={(e) => setP2(e.target.value)} autoComplete="new-password" required /></label>
-      <p className="muted small">Не короче {PASSWORD_MIN} символов. Мы храним только его хэш — сам пароль не видит никто.</p>
+      <label>{t("auth.pass.repeat")}<input type="password" value={p2} onChange={(e) => setP2(e.target.value)} autoComplete="new-password" required /></label>
+      <p className="muted small">{t("auth.pass.hint", { min: PASSWORD_MIN })}</p>
       <div className="error">{error}</div>
-      <button className="btn big" disabled={busy}>{flow.purpose === "reset" ? "Сохранить и войти" : "Дальше"}</button>
+      <button className="btn big" disabled={busy}>{flow.purpose === "reset" ? t("auth.pass.saveAndLogin") : t("auth.next")}</button>
     </form>
   );
 }
@@ -218,8 +220,10 @@ function Consent({ checked, onChange }) {
   return (
     <label className="check">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span>Я согласен(на) с <Link to="/terms" target="_blank">Условиями использования</Link> и{" "}
-        <Link to="/privacy" target="_blank">Политикой конфиденциальности</Link></span>
+      <span>{tr("auth.consent", {}, {
+        terms: (kids) => <Link to="/terms" target="_blank">{kids}</Link>,
+        privacy: (kids) => <Link to="/privacy" target="_blank">{kids}</Link>,
+      })}</span>
     </label>
   );
 }
@@ -227,8 +231,8 @@ function Consent({ checked, onChange }) {
 function NameFields({ form, set }) {
   return (
     <div className="price-fields">
-      <label>Имя<input value={form.first_name} onChange={(e) => set({ first_name: e.target.value })} autoComplete="given-name" maxLength={40} required /></label>
-      <label>Фамилия<input value={form.last_name} onChange={(e) => set({ last_name: e.target.value })} autoComplete="family-name" maxLength={40} required /></label>
+      <label>{t("auth.field.firstName")}<input value={form.first_name} onChange={(e) => set({ first_name: e.target.value })} autoComplete="given-name" maxLength={40} required /></label>
+      <label>{t("auth.field.lastName")}<input value={form.last_name} onChange={(e) => set({ last_name: e.target.value })} autoComplete="family-name" maxLength={40} required /></label>
     </div>
   );
 }
@@ -244,7 +248,7 @@ function AboutStep({ store, flow, onDone }) {
   const [busy, setBusy] = useState(false);
   async function submit(e) {
     e.preventDefault();
-    if (!form.consent) return setError("Отметьте согласие с условиями и политикой конфиденциальности.");
+    if (!form.consent) return setError(t("auth.consentMissing"));
     setBusy(true);
     setError("");
     try {
@@ -260,40 +264,40 @@ function AboutStep({ store, flow, onDone }) {
   return (
     <form className="settings" onSubmit={submit}>
       <NameFields form={form} set={set} />
-      <label>Год рождения<input type="number" inputMode="numeric" min="1920" max={new Date().getFullYear()} value={form.birth_year}
-        onChange={(e) => set({ birth_year: e.target.value })} placeholder="например, 2005" required /></label>
-      <p className="muted small">FlexPass — с {MIN_AGE} лет.</p>
+      <label>{t("auth.field.birthYear")}<input type="number" inputMode="numeric" min="1920" max={new Date().getFullYear()} value={form.birth_year}
+        onChange={(e) => set({ birth_year: e.target.value })} placeholder={t("auth.field.birthYearHint")} required /></label>
+      <p className="muted small">{t("auth.about.minAge", { age: MIN_AGE })}</p>
       <fieldset>
-        <legend>Фитнес-профиль (необязательно)</legend>
-        <p className="muted small">По нему «AI советует» подберёт залы и время. Здоровье, вес и рост не спрашиваем.</p>
-        <label>Цель
+        <legend>{t("auth.about.profile")}</legend>
+        <p className="muted small">{t("auth.about.profileHint")}</p>
+        <label>{t("auth.field.goal")}
           <select value={p.goal} onChange={(e) => setProfile({ goal: e.target.value })}>
-            <option value="">— не важно —</option>
+            <option value="">{t("auth.field.anyGoal")}</option>
             {Object.entries(GOALS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </label>
-        <div className="small muted">Интересно</div>
+        <div className="small muted">{t("auth.about.interests")}</div>
         <div className="checks">
           {Object.entries(INTERESTS).map(([k, v]) => (
             <label className="check" key={k}><input type="checkbox" checked={p.interests.includes(k)} onChange={() => setProfile({ interests: toggle(p.interests, k) })} />{v}</label>
           ))}
         </div>
-        <div className="small muted">Удобное время</div>
+        <div className="small muted">{t("auth.about.times")}</div>
         <div className="checks">
           {Object.entries(TIMES).map(([k, v]) => (
             <label className="check" key={k}><input type="checkbox" checked={p.times.includes(k)} onChange={() => setProfile({ times: toggle(p.times, k) })} />{v}</label>
           ))}
         </div>
-        <label>Район Бишкека
+        <label>{t("auth.about.district")}
           <select value={p.district} onChange={(e) => setProfile({ district: e.target.value })}>
-            <option value="">— любой —</option>
-            {DISTRICTS.map((d) => <option key={d}>{d}</option>)}
+            <option value="">{t("auth.field.anyDistrict")}</option>
+            {DISTRICTS.map((d) => <option key={d} value={d}>{districtName(d)}</option>)}
           </select>
         </label>
       </fieldset>
       <Consent checked={form.consent} onChange={(consent) => set({ consent })} />
       <div className="error">{error}</div>
-      <button className="btn big" disabled={busy}>Зарегистрироваться</button>
+      <button className="btn big" disabled={busy}>{t("auth.about.submit")}</button>
     </form>
   );
 }
@@ -308,13 +312,13 @@ function GymStep({ store, flow, onDone }) {
 
   function pickFile(e) {
     const f = e.target.files[0] || null;
-    if (f && f.size > MAX_FILE) { setError("Файл больше 5 МБ."); e.target.value = ""; return; }
+    if (f && f.size > MAX_FILE) { setError(t("auth.gym.fileTooBig")); e.target.value = ""; return; }
     setError("");
     setFile(f);
   }
   async function submit(e) {
     e.preventDefault();
-    if (!form.consent) return setError("Отметьте согласие с условиями и политикой конфиденциальности.");
+    if (!form.consent) return setError(t("auth.consentMissing"));
     setBusy(true);
     setError("");
     try {
@@ -329,23 +333,24 @@ function GymStep({ store, flow, onDone }) {
   }
   return (
     <form className="settings" onSubmit={submit}>
-      <p className="muted small">Контактное лицо</p>
+      <p className="muted small">{t("auth.gym.contactPerson")}</p>
       <NameFields form={form} set={set} />
       <GymFields value={gym} onChange={setGym} />
-      <label>Фото или скан документа (необязательно): JPG, PNG или PDF до 5 МБ
+      <label>{t("auth.gym.file")}
         <input type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" onChange={pickFile} />
       </label>
-      <p className="muted small">Документ хранится только на сервере FlexPass и виден только команде. После регистрации зал будет «На проверке»: кабинет и настройки уже работают, клиенты увидят зал, когда команда проверит данные.</p>
+      <p className="muted small">{t("auth.gym.fileNote")}</p>
       <Consent checked={form.consent} onChange={(consent) => set({ consent })} />
       <div className="error">{error}</div>
-      <button className="btn big" disabled={busy}>Зарегистрировать зал</button>
+      <button className="btn big" disabled={busy}>{t("auth.gym.submit")}</button>
     </form>
   );
 }
 
+// Заголовок окна по шагу — ключи словаря (текст берём при рисовании)
 const TITLES = {
-  demo: "Вход в демо", login: "Вход", role: "Регистрация", contact: "Регистрация", code: "Код подтверждения",
-  password: "Пароль", about: "О вас", gym: "Данные зала",
+  demo: "auth.title.demo", login: "auth.title.login", role: "auth.title.signup", contact: "auth.title.signup", code: "auth.code.label",
+  password: "auth.password", about: "auth.title.about", gym: "auth.title.gym",
 };
 
 function Body({ store, prompt, onClose }) {
@@ -358,14 +363,14 @@ function Body({ store, prompt, onClose }) {
     store.closeLogin(true);
     if (path) navigate(path);
   }
-  const title = flow.purpose === "reset" && ["contact", "code", "password"].includes(flow.step) ? "Новый пароль"
-    : flow.step === "contact" && flow.role === "gym" ? "Регистрация зала" : TITLES[flow.step];
+  const title = flow.purpose === "reset" && ["contact", "code", "password"].includes(flow.step) ? t("auth.pass.new")
+    : flow.step === "contact" && flow.role === "gym" ? t("auth.title.gymSignup") : t(TITLES[flow.step]);
   const props = { store, flow, go, onDone };
   return (
     <>
       <div className="modal-head">
         <h3>{title}</h3>
-        <button className="close" aria-label="Закрыть" onClick={onClose}>×</button>
+        <button className="close" aria-label={t("auth.close")} onClick={onClose}>×</button>
       </div>
       {flow.step === "demo" && <DemoChoice store={store} onDone={onDone} />}
       {flow.step === "login" && <LoginStep {...props} />}

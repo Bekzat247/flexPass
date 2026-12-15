@@ -4,8 +4,9 @@
 // «Зарегистрируйте свой зал». Владелец зала видит и меняет только свой зал (в том числе «на проверке»).
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { HOURS, CLASS_NAMES, TYPE_NAMES } from "../lib/config.js";
+import { HOURS, CLASS_NAMES, TYPE_NAMES, districtName } from "../lib/config.js";
 import { loadSiteData, loadAiData } from "../lib/data.js";
+import { t } from "../i18n/index.js";
 import * as store from "../lib/store.js";
 import { useLoad } from "../hooks/useSiteData.js";
 import { useStore } from "../hooks/useStore.js";
@@ -29,10 +30,11 @@ import ForecastCheck from "../components/ai/ForecastCheck.jsx";
 import AiDetails from "../components/ai/AiDetails.jsx";
 import { moneyVisits } from "../components/admin/logic.js";
 
-const TITLE = "FlexPass — кабинет зала"; // заголовок вкладки браузера
+const TITLE = "admin.pageTitle"; // ключ заголовка вкладки браузера
 
 export default function GymAdminPage() {
   const store = useStore(); // вошли или вышли — кабинет меняется
+  const title = t(TITLE);
   const { data: site, error } = useLoad(store.siteKey(), loadSiteData);
   const { id, tab = "" } = useParams();
   const navigate = useNavigate();
@@ -42,7 +44,7 @@ export default function GymAdminPage() {
   const gym = gyms.find((g) => g.id === id);
 
   // «/gym» без зала, чужой или неизвестный зал — открываем свой (или первый пример), без новой записи в истории
-  const knownTab = GYM_TABS.some(([t]) => t === tab);
+  const knownTab = GYM_TABS.some(([tabId]) => tabId === tab);
   useEffect(() => {
     if (site && !gym && gyms.length) navigate(`/gym/${gyms[0].id}${knownTab && tab ? `/${tab}` : ""}`, { replace: true });
     else if (gym && !knownTab) navigate(`/gym/${gym.id}`, { replace: true });
@@ -51,24 +53,24 @@ export default function GymAdminPage() {
 
   if (error) {
     return (
-      <Layout active="gym" title={TITLE}>
+      <Layout active="gym" title={title}>
         <div className="dash"><main className="dash-main"><FatalError error={error} /></main></div>
       </Layout>
     );
   }
   if (site && own && !gyms.length) {
     return (
-      <Layout active="gym" title={TITLE}>
-        <main className="container"><section className="card"><h2>Зал не найден</h2>
-          <p className="muted small">Ваш зал закрыт или ещё загружается. Напишите команде FlexPass.</p></section>
+      <Layout active="gym" title={title}>
+        <main className="container"><section className="card"><h2>{t("admin.notFound.title")}</h2>
+          <p className="muted small">{t("admin.notFound.text")}</p></section>
         <AccountCard /></main>
       </Layout>
     );
   }
-  if (!site || !gym) return <Layout active="gym" title={TITLE} />; // данные грузятся или меняем адрес
+  if (!site || !gym) return <Layout active="gym" title={title} />; // данные грузятся или меняем адрес
 
   return (
-    <Layout banner={{ source: site.forecast.source, isDemoDay: site.isDemoDay, today: site.today }} active="gym" title={TITLE}>
+    <Layout banner={{ source: site.forecast.source, isDemoDay: site.isDemoDay, today: site.today }} active="gym" title={title}>
       <div className="dash">
         {/* Зал запоминается в адресе; replace — как раньше, без новой записи в истории */}
         <SideNav gyms={gyms} gymId={gym.id} own={Boolean(own)} tab={tab}
@@ -98,7 +100,9 @@ function Dashboard({ site, gym, tab, canManage }) {
   const hours = `${String(gym.open_hour ?? 7).padStart(2, "0")}:00–${String((gym.close_hour ?? 22) + 1).padStart(2, "0")}:00`;
   // На вкладке «Брони и вход» — сразу к делу; прокрутка наверх при смене вкладки
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
-  const info = `${gym.district} · ${CLASS_NAMES[gym.class]} · ${TYPE_NAMES[gym.type]} · вместимость ${gym.capacity} · ${hours}`;
+  const info = t("admin.info", {
+    district: districtName(gym.district), cls: CLASS_NAMES[gym.class], type: TYPE_NAMES[gym.type], capacity: gym.capacity, hours,
+  });
 
   return (
     <main className="dash-main">
@@ -107,7 +111,7 @@ function Dashboard({ site, gym, tab, canManage }) {
           <h1 id="gymName" style={{ fontSize: 32 }}>{gym.name}</h1>
           <div id="gymInfo" className="muted small">{info}</div>
           {gym.forecast_from && (
-            <div className="muted small">Своей истории посещений у зала ещё нет — прогноз AI по похожему залу «{gym.forecast_from.name}» (синтетические данные).</div>
+            <div className="muted small">{t("admin.forecastFrom", { name: gym.forecast_from.name })}</div>
           )}
         </div>
       </div>
@@ -115,8 +119,8 @@ function Dashboard({ site, gym, tab, canManage }) {
       {!canManage && <PreviewBanner />}
       {canManage && gym.status === "pending" && (
         <section className="card notice">
-          <h2>На проверке</h2>
-          <p className="small">Кабинет и настройки уже работают. Клиенты увидят зал и смогут бронировать, когда команда FlexPass проверит данные (обычно за 1 рабочий день).</p>
+          <h2>{t("admin.pending.title")}</h2>
+          <p className="small">{t("admin.pending.text")}</p>
         </section>
       )}
 
@@ -155,7 +159,7 @@ function Dashboard({ site, gym, tab, canManage }) {
 function AiTab({ site, gym, clock, settings }) {
   const { data: ai, error } = useLoad("ai", loadAiData);
   if (error) return <FatalError error={error} />;
-  if (!ai) return <p className="muted">Загружаем прогноз…</p>;
+  if (!ai) return <p className="muted">{t("admin.aiLoading")}</p>;
   return (
     <>
       <Accuracy ai={ai} gym={gym} />
@@ -173,12 +177,12 @@ function PreviewBanner() {
   const gymOwner = store.role() === "gym";
   return (
     <section className="card notice" id="previewBanner">
-      <h2>Пример кабинета — только просмотр</h2>
-      <p className="small">Так владелец зала видит брони, загрузку, доход и выплаты. Цифры зала-примера смоделированы (синтетические данные).</p>
+      <h2>{t("admin.preview.title")}</h2>
+      <p className="small">{t("admin.preview.text")}</p>
       {!gymOwner && (
         <div className="row" style={{ flexWrap: "wrap", marginTop: 8 }}>
-          <button className="btn" onClick={() => store.askLogin("gym", null, "gym")}>Зарегистрировать свой зал</button>
-          <button className="btn ghost" onClick={() => store.askLogin("gym", null, "login")}>Уже есть аккаунт зала? Войти</button>
+          <button className="btn" onClick={() => store.askLogin("gym", null, "gym")}>{t("admin.preview.register")}</button>
+          <button className="btn ghost" onClick={() => store.askLogin("gym", null, "login")}>{t("admin.preview.login")}</button>
         </div>
       )}
     </section>

@@ -67,15 +67,15 @@ src/
 
 | Файл | Что делает |
 |---|---|
-| `config.js` | Все числа платформы: формула цены, комиссия, правило отмены, тарифы, стартовый баланс, районы и фитнес-профиль. |
+| `config.js` | Все числа платформы: формула цены, комиссия, правило отмены, тарифы, стартовый баланс, районы и фитнес-профиль. Подписи (классы, виды, тарифы, районы — `districtName`) берутся из словаря при чтении. |
 | `pricing.js` | Чистые расчёты: цена по загрузке, доля зала, почему час закрыт, загрузка «сейчас», возврат при отмене (`cancelTerms`), сколько из цены делится (`keptPrice`). Проверяется в `pricing.test.js`. |
 | `data.js` | Загрузка JSON (`loadJSON`, `loadSiteData`, `loadAiData` — метрики, прогноз и факт, оценка на месяц; `loadPlaces` — каталог настоящих мест), время в Бишкеке (`bishkekNow`), «демо-день». |
 | `forecast.js` | Графики прогноза: дни вперёд (`daysAhead`: 7 дней AI, дальше — оценка), лучшее время (`bestTime`), «угадал» (`shareWithin10`), «9 из 10» (`tenOf`). Проверяется в `forecast.test.js`. |
 | `payments.js` | Пополнение: пределы суммы, быстрые суммы, пакеты с бонусом, способы оплаты (`quote`), итог тестовой оплаты (`settle`: только из «ждёт оплаты», повтор не пополняет). Проверяется в `payments.test.js`; сервер проверяет то же сам. |
 | `revenue.js` | Деньги зала вперёд: оценка дохода по последним 4 неделям (`revenueOutlook`), пустые часы и сколько на них заработать (`emptyHours`). |
 | `store.js` | Хранилище: баланс, тариф, брони, настройки залов, «сейчас в зале». Сервер — бэкенд (`IS_SERVER`), демо — `localStorage`. Функции одни и те же: `book` (возвращает бронь с кодом), `cancel`, `checkIn`, `setPeopleNow`, `saveGymSettings`, пополнение — `createPayment`, `getPayment`, `finishTestPayment`, `payments` (чеки); аккаунт — `user`, `role`, `signIn`, `register`, `withLogin(роль, действие)`… |
-| `api.js` | Серверный режим: адрес API (`API_BASE`, `IS_SERVER`) и `api(path, {method, body, token})` — ошибки бэкенда приходят текстом для человека. |
-| `format.js` | Форматы: `som`, `pct`, `hh`, `shortDate`, `weekday`, `plural`, уровень загрузки (`loadLevel`, `loadText`), цвета темы для графиков (`COLORS`). |
+| `api.js` | Серверный режим: адрес API (`API_BASE`, `IS_SERVER`) и `api(path, {method, body, token})`. Ошибка бэкенда — код (`error`) и числа; текст для человека: по-русски — точный текст сервера, на KY/EN — `err.<код>` из словаря. |
+| `format.js` | Форматы: `som` (через `num` и словарь), `pct`, `hh`, `shortDate`, `weekday`, уровень загрузки (`loadLevel`, `loadText`), цвета темы для графиков (`COLORS`). |
 | `chartTheme.js` | Chart.js: регистрация и цвета текущей темы (`applyChartTheme`). |
 
 ### `src/hooks/`
@@ -91,10 +91,11 @@ src/
 
 | Компонент | Что это |
 |---|---|
-| `Layout` | Рамка страницы: плашка «демо / сервер», шапка (Клиент · Зал — после входа только свой раздел; тема, «Войти» или имя с меню, «Сбросить демо» — только в демо), окно входа, нижнее меню (`tabs`), заголовок вкладки (`title`). |
+| `Layout` | Рамка страницы: плашка «демо / сервер», шапка (Клиент · Зал — после входа только свой раздел; тема, язык, «Войти» или имя с меню, «Сбросить демо» — только в демо), окно входа, нижнее меню (`tabs`), заголовок вкладки (`title`, по умолчанию `t("site.title")`). |
 | `DemoBanner` | Плашка вверху: откуда данные (синтетика или реальные), сервер или демо, ошибка связи с сервером. |
 | `BottomNav` | Меню клиента из 4 вкладок: на телефоне внизу, на ноутбуке сверху. |
 | `ThemePicker` | «Как в системе / Светлая / Тёмная». |
+| `LangPicker` | «RU \| KY \| EN» в шапке рядом с темой и «Войти». |
 | `LoadRing` | Кольцо загрузки с процентом. |
 | `Heatmap` | Тепловая карта «дни × часы». |
 | `Modal` | Окно на `<dialog>`: `open`, `onClose`. На телефоне — на весь экран, с `className="modal sheet"` — снизу. |
@@ -102,13 +103,30 @@ src/
 | `FatalError`, `ErrorBoundary` | Понятная ошибка вместо пустого экрана. |
 
 Компоненты одной страницы — в её папке:
-- `client/`: `Wallet` (баланс и быстрые кнопки), `Advice` («AI советует»), `Filters`, `GymList`, `GymCard`, `GymModal` (окно зала), `HourChart`, `BestWeek` («лучшие часы недели»), `TicketModal` (QR и код), `CancelModal`, `Visits`, `Tariffs`, `HowToEnter`, `Stats`, `logic.js`;
+- `client/`: `Wallet` (баланс), `Advice` («AI советует»), `Filters`, `GymList`, `GymCard`, `GymModal` (окно зала), `HourChart`, `FreeWindows` (свободные окна недели), `CatalogLink`, `TicketModal` (QR и код), `CancelModal`, `Visits`, `Tariffs`, `TopUpModal` (пополнение), `Receipts` (чеки), `HowToEnter`, `logic.js`;
 - `auth/`: `AuthModal` (вход, регистрация, «Забыли пароль?»), `AccountButton`, `AccountCard`, `GymFields`;
-- `admin/`: `SideNav`, `ManageCta` («Зарегистрируйте свой зал» вместо действий в примере), `GymProfile` (данные зала владельца), `PeopleNow`, `Kpis`, `TodayChart`, `Bookings` («Пришёл»), `SettingsForm`, `Money`, `Payouts` (CSV), `logic.js`;
-- `map/`: `GymMap` (react-leaflet), `GymPopupCard`, `MapList`, `SortPills`, `mapLogic.js`;
-- `ai/`: `ModelSummary`, `DataSource`, `TestForecast` + `ForecastChart`, `FeatureImportance`, `MetricsTable`, `PublicCheck`, `Simulation`, `ScaleScenario`, `HowItWorks`, `Limits`, `aiFormat.js`.
+- `admin/`: `SideNav`, `ManageCta` («Зарегистрируйте свой зал» вместо действий в примере), `GymProfile` (данные зала владельца), `PeopleNow`, `Kpis`, `TodayChart`, `Bookings` («Пришёл»), `SettingsForm`, `Money`, `Payouts` (CSV), `RevenueForecast` (доход вперёд, пустые часы), `logic.js`;
+- `map/`: `GymMap` (react-leaflet), `MapCard` (карточка места или примера), `MapList`, `SortPills`, `mapLogic.js`;
+- `ai/`: `Accuracy` (точность простыми словами), `WeekDayHour` («Неделя → день → час», месяц), `ForecastCheck` + `ForecastChart` (прогноз и факт), `PublicCheck` (реальные данные), `AiDetails`, `FeatureImportance`, `Kpi`, `HowItWorks`, `Limits`, `aiFormat.js`.
 
 В `logic.js` каждой папки — расчёты этой страницы без JSX: их проще читать и проверять.
+
+## Три языка: RU · KY · EN (`src/i18n/`)
+
+Своя маленькая система без библиотек.
+
+| Файл | Что это |
+|---|---|
+| `ru.json`, `ky.json`, `en.json` | Все тексты интерфейса. Ключи одинаковые: `pay.title`, `err.code_wrong`, `day.short.mon`… |
+| `index.js` | `t(key, vars)` — текст с подстановками `{name}`; `tp(key, n)` — форма слова по числу («1 визит / 2 визита / 5 визитов»; в словаре — объект `{one, few, many, other}`); `tr(key, vars, tags)` — текст с разметкой `<b>…</b>` и своими тегами (ссылки); `num(n)`, `locale()` — числа и даты по языку; `useT()` — `{ t, lang }`; `setLang("ky")`. |
+| `i18n.test.js` | Во всех трёх файлах одинаковые ключи, нет пустых текстов, подстановки `{x}` и теги совпадают с русскими. |
+
+- Язык: выбор в шапке → `localStorage.fp_lang`; по умолчанию — язык браузера (ky → KY, en → EN, иначе RU). `<html lang>` и описание страницы меняются сами.
+- Сменили язык — `App` перерисовывает страницы заново (`key={lang}`), поэтому `t()` можно звать прямо при рисовании. **Не зовите `t()` на верхнем уровне модуля** (константа посчитается один раз на старом языке): храните ключ и зовите `t(KEY)` при рисовании.
+- Числа и даты — через `num()` / `locale()`. Браузер не знает `ky-KG` — форматируем как `ru-RU`.
+- Сервер отдаёт код ошибки (`error`) и числа; тексты ошибок — в словаре (`err.*`). Письмо с кодом подтверждения сервер пишет сам на языке из запроса (`lang`, `backend/app/notify.py`).
+- Названия залов и мест, адреса, часы работы из OSM — данные, их не переводим. Район хранится по-русски (так его знает бэкенд), на экран — `districtName(d)`.
+- Новый текст: добавьте ключ во все три файла (тест не даст забыть), в коде — `t("раздел.ключ")`.
 
 ## Как добавить экран
 
@@ -121,29 +139,31 @@ src/
    import FatalError from "../components/FatalError.jsx";
    import { useLoad } from "../hooks/useSiteData.js";
    import { loadSiteData } from "../lib/data.js";
+   import { t } from "../i18n/index.js";
 
    export default function PromoPage() {
      const { data: site, error } = useLoad("site", loadSiteData); // те же данные, что у других страниц
      return (
-       <Layout active="client" title="FlexPass — акции" tabs>
+       <Layout active="client" title={t("promo.tabTitle")} tabs>
          <main className="container">
-           <h1>Акции</h1>
+           <h1>{t("promo.title")}</h1>
            {error && <FatalError error={error} />}
-           {site && <p className="muted">Залов: {site.gyms.length}</p>}
+           {site && <p className="muted">{t("promo.count", { n: site.gyms.length })}</p>}
          </main>
        </Layout>
      );
    }
    ```
 
-2. В `src/App.jsx` добавьте маршрут: `<Route path="/promo" element={<PromoPage />} />` (и `import PromoPage from "./pages/PromoPage.jsx";`).
-3. Ссылка на экран: `<Link to="/promo">Акции</Link>` из `react-router-dom` (не `<a href>` — тогда страница загрузится заново).
-4. Нужны брони или баланс — `const store = useStore();`, потом `store.bookings()`. Нужно действие — вызовите функцию `store` (`store.book(...)`), страница перерисуется сама.
-5. Стили — в `src/styles/style.css`, через переменные темы (`var(--text)`, `var(--surface)`, `var(--accent)`), чтобы экран работал в обеих темах. Проверьте ширину 375 px (телефон) и 1280 px (ноутбук).
+2. Добавьте ключи `promo.tabTitle`, `promo.title`, `promo.count` в `src/i18n/ru.json`, `ky.json` и `en.json`.
+3. В `src/App.jsx` добавьте маршрут: `<Route path="/promo" element={<PromoPage />} />` (и `import PromoPage from "./pages/PromoPage.jsx";`).
+4. Ссылка на экран: `<Link to="/promo">{t("promo.title")}</Link>` из `react-router-dom` (не `<a href>` — тогда страница загрузится заново).
+5. Нужны брони или баланс — `const store = useStore();`, потом `store.bookings()`. Нужно действие — вызовите функцию `store` (`store.book(...)`), страница перерисуется сама.
+6. Стили — в `src/styles/style.css`, через переменные темы (`var(--text)`, `var(--surface)`, `var(--accent)`), чтобы экран работал в обеих темах. Проверьте ширину 375 px (телефон) и 1280 px (ноутбук).
 
 ## Правила
 
-- Тексты интерфейса — по-русски; имена в коде — по-английски; комментарии — по-русски и коротко.
+- Тексты интерфейса — только через `t()` и словари `src/i18n/*.json` на трёх языках; имена в коде — по-английски; комментарии — по-русски и коротко.
 - Логику цены и отмены меняйте в `src/lib/`, а не в компонентах, и запускайте `npm test`.
 - Всё смоделированное и синтетическое подписываем на экране как смоделированное. Реальные названия залов — только у партнёров с письменным согласием.
 - Никаких настоящих платежей, паролей и личных данных.

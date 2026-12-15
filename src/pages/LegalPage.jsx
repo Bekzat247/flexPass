@@ -1,71 +1,67 @@
 // «Конфиденциальность» (#/privacy) и «Условия использования» (#/terms) — короткие черновики простым языком.
 // Позже их проверит юрист. Числа (сроки, проценты) — из config.js, чтобы текст не разошёлся с правилами сайта.
+// Тексты — в словаре (legal.*), структура одинаковая во всех языках.
 import Layout from "../components/Layout.jsx";
 import { CANCEL_FREE_MINUTES, LATE_CANCEL_REFUND, NO_SHOW_REFUND, MIN_AGE, PRICING } from "../lib/config.js";
+import { t, tp } from "../i18n/index.js";
 
 const pct = (x) => `${Math.round(x * 100)}%`;
+
+// Список пунктов: ключи словаря → <li>
+const Items = ({ keys }) => <ul>{keys.map((k) => <li key={k}>{t(k)}</li>)}</ul>;
 
 function Privacy() {
   return (
     <>
-      <h1>Политика конфиденциальности</h1>
-      <p className="muted small">Черновик от 16.12.2026. Его проверит юрист.</p>
-      <h2>Что мы собираем</h2>
-      <ul>
-        <li>Клиент: имя и фамилия, телефон или email, год рождения, пароль (только в виде хэша — сам пароль не знает никто).</li>
-        <li>По желанию — фитнес-профиль: цель, интересы (фитнес, йога, пилатес), удобное время, район.</li>
-        <li>Брони, визиты и пополнения баланса — чтобы считать деньги и выплаты залам.</li>
-        <li>Зал: данные зала, контактное лицо, телефон или email, организация или ИП, ИНН, номер лицензии и, по желанию, фото документа.</li>
-      </ul>
-      <h2>Что мы не собираем</h2>
-      <p>Данные о здоровье, вес, рост, документы клиентов, фото и биометрию. Номер карты, срок и CVV наш сайт не спрашивает и не хранит.</p>
-      <h2>Зачем</h2>
-      <p>Чтобы вы могли бронировать визиты и пополнять баланс, а залы — видеть брони и получать выплаты. «AI советует» использует профиль, чтобы подобрать зал и время.</p>
-      <h2>Кто видит</h2>
-      <ul>
-        <li>Зал видит только ваше имя и первую букву фамилии («Айбек Т.») и вашу бронь. Телефон и email зал не видит.</li>
-        <li>Юридические данные и документ зала видит только команда FlexPass.</li>
-        <li>Мы не продаём и не передаём данные третьим лицам. Коды подтверждения уходят через сервис SMS или почты.</li>
-      </ul>
-      <h2>Удаление</h2>
-      <p>В «Профиле» есть «Удалить аккаунт». Имя, телефон, email, год рождения и профиль стираются сразу. Брони, визиты и платежи остаются без личных данных — они нужны для расчётов с залами.</p>
-      <h2>Вопросы</h2>
-      <p>Команда FlexPass (Vector 5), Ala-Too International University, Бишкек.</p>
+      <h1>{t("legal.privacy.title")}</h1>
+      <p className="muted small">{t("legal.draft")}</p>
+      <h2>{t("legal.privacy.collectTitle")}</h2>
+      <Items keys={["client", "profile", "money", "gym"].map((k) => `legal.privacy.collect.${k}`)} />
+      <h2>{t("legal.privacy.notCollectTitle")}</h2>
+      <p>{t("legal.privacy.notCollect")}</p>
+      <h2>{t("legal.privacy.whyTitle")}</h2>
+      <p>{t("legal.privacy.why")}</p>
+      <h2>{t("legal.privacy.whoTitle")}</h2>
+      <Items keys={["gym", "team", "third"].map((k) => `legal.privacy.who.${k}`)} />
+      <h2>{t("legal.privacy.deleteTitle")}</h2>
+      <p>{t("legal.privacy.delete")}</p>
+      <h2>{t("legal.privacy.contactTitle")}</h2>
+      <p>{t("legal.privacy.contact")}</p>
     </>
   );
 }
 
 function Terms() {
-  const free = CANCEL_FREE_MINUTES === 60 ? "1 час" : `${CANCEL_FREE_MINUTES} минут`;
+  const free = CANCEL_FREE_MINUTES === 60 ? t("legal.terms.hour") : tp("legal.terms.minutes", CANCEL_FREE_MINUTES);
   return (
     <>
-      <h1>Условия использования</h1>
-      <p className="muted small">Черновик от 16.12.2026. Его проверит юрист.</p>
-      <h2>Что такое FlexPass</h2>
-      <p>Один баланс для разных залов Бишкека. Вы бронируете час в зале и платите с баланса. Цена зависит от загрузки зала: пустой зал — дешевле, час пик — дороже. Цена фиксируется в момент брони.</p>
-      <h2>Кто может пользоваться</h2>
-      <p>Клиенты — с {MIN_AGE} лет. Один телефон или email — один аккаунт. Не передавайте пароль другим людям.</p>
-      <h2>Отмена и неявка</h2>
+      <h1>{t("legal.terms.title")}</h1>
+      <p className="muted small">{t("legal.draft")}</p>
+      <h2>{t("legal.terms.whatTitle")}</h2>
+      <p>{t("legal.terms.what")}</p>
+      <h2>{t("legal.terms.whoTitle")}</h2>
+      <p>{t("legal.terms.who", { age: MIN_AGE })}</p>
+      <h2>{t("legal.terms.cancelTitle")}</h2>
       <ul>
-        <li>Отмена за {free} до начала и раньше — вернём 100% на баланс.</li>
-        <li>Позже, но до начала часа — вернём {pct(LATE_CANCEL_REFUND)}.</li>
-        <li>Не пришли и не отменили — вернём {pct(NO_SHOW_REFUND)}: зал держал для вас место.</li>
+        <li>{t("legal.terms.cancelFree", { free })}</li>
+        <li>{t("legal.terms.cancelLate", { pct: pct(LATE_CANCEL_REFUND) })}</li>
+        <li>{t("legal.terms.noShow", { pct: pct(NO_SHOW_REFUND) })}</li>
       </ul>
-      <h2>Для залов</h2>
+      <h2>{t("legal.terms.gymsTitle")}</h2>
       <ul>
-        <li>Зал сам ставит минимальную и максимальную цену визита, сколько мест отдаёт и какие часы закрыты.</li>
-        <li>Комиссия FlexPass — {pct(PRICING.commission)} с визита. Выплаты — раз в неделю по отчёту.</li>
-        <li>Новый зал проверяет команда FlexPass. До проверки клиенты его не видят.</li>
-        <li>Зал отмечает визит («Пришёл») только по коду брони клиента.</li>
+        <li>{t("legal.terms.gymPrices")}</li>
+        <li>{t("legal.terms.commission", { pct: pct(PRICING.commission) })}</li>
+        <li>{t("legal.terms.review")}</li>
+        <li>{t("legal.terms.checkIn")}</li>
       </ul>
-      <h2>Сейчас — тестовый режим</h2>
-      <p>Банк и SMS ещё не подключены: деньги не списываются, коды показываются на экране. Цифры залов-примеров смоделированы.</p>
+      <h2>{t("legal.terms.testTitle")}</h2>
+      <p>{t("legal.terms.test")}</p>
     </>
   );
 }
 
 export default function LegalPage({ kind }) {
-  const title = kind === "privacy" ? "Конфиденциальность — FlexPass" : "Условия использования — FlexPass";
+  const title = kind === "privacy" ? t("legal.pageTitle.privacy") : t("legal.pageTitle.terms");
   return (
     <Layout title={title}>
       <main className="container legal">{kind === "privacy" ? <Privacy /> : <Terms />}</main>

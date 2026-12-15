@@ -5,6 +5,7 @@ import * as store from "../../lib/store.js";
 import { COLORS } from "../../lib/format.js";
 import { applyChartTheme } from "../../lib/chartTheme.js";
 import { useTheme } from "../../hooks/useTheme.js";
+import { t } from "../../i18n/index.js";
 
 export default function TodayChart({ site, gym, clock, settings }) {
   const theme = useTheme();
@@ -18,12 +19,12 @@ export default function TodayChart({ site, gym, clock, settings }) {
   const data = {
     labels: HOURS.map(String),
     datasets: [
-      { type: "line", label: "Прогноз AI, %", data: day.load_pred.map((v) => Math.round(v * 100)),
+      { type: "line", label: t("admin.chart.predSet"), data: day.load_pred.map((v) => Math.round(v * 100)),
         borderColor: COLORS.accent, borderWidth: 2.5, pointRadius: 0, tension: 0.3, yAxisID: "yLoad", order: 0 },
       // Факт — только за прошедшие часы
-      { label: "Факт, %", data: HOURS.map((h, i) => (h < clock.hour && actual[i] != null ? Math.round(actual[i] * 100) : null)),
+      { label: t("admin.chart.factSet"), data: HOURS.map((h, i) => (h < clock.hour && actual[i] != null ? Math.round(actual[i] * 100) : null)),
         backgroundColor: COLORS.muted + "99", borderRadius: 4, yAxisID: "yLoad", order: 1 },
-      { label: "Брони наших клиентов", data: booked, backgroundColor: COLORS.text, borderRadius: 4, yAxisID: "yBook", order: 2 },
+      { label: t("admin.chart.bookedSet"), data: booked, backgroundColor: COLORS.text, borderRadius: 4, yAxisID: "yBook", order: 2 },
     ],
   };
   const options = {
@@ -40,13 +41,13 @@ export default function TodayChart({ site, gym, clock, settings }) {
 
   return (
     <section className="card">
-      <h2>Сегодня по часам</h2>
+      <h2>{t("admin.chart.title")}</h2>
       {/* key={theme}: сменилась тема — график создаётся заново с новыми цветами */}
       <div className="chart-box"><Chart key={theme} id="aChart" type="bar" data={data} options={options} /></div>
       <div className="legend">
-        <span><i className="sw-accent"></i>прогноз AI</span>
-        <span id="factLegend"><i className="sw-muted"></i>факт до текущего часа</span>
-        <span><i className="sw-text"></i>брони наших клиентов (шт., правая ось)</span>
+        <span><i className="sw-accent"></i>{t("admin.chart.legendPred")}</span>
+        <span id="factLegend"><i className="sw-muted"></i>{t("admin.chart.legendFact")}</span>
+        <span><i className="sw-text"></i>{t("admin.chart.legendBooked")}</span>
       </div>
     </section>
   );

@@ -3,24 +3,27 @@
 //   banner — свойства для <DemoBanner> ({ source, isDemoDay, today } или { text })
 //   active — какой пункт шапки подсвечен: "client" | "gym"
 //   tabs   — показать нижнее меню клиента
-//   title  — заголовок вкладки браузера
+//   title  — заголовок вкладки браузера (по умолчанию — t("site.title"))
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import * as store from "../lib/store.js";
 import DemoBanner from "./DemoBanner.jsx";
 import ThemePicker from "./ThemePicker.jsx";
+import LangPicker from "./LangPicker.jsx";
+import { t } from "../i18n/index.js";
 import BottomNav from "./BottomNav.jsx";
 import AccountButton from "./auth/AccountButton.jsx";
 import AuthModal from "./auth/AuthModal.jsx";
 
 async function resetDemo() {
-  if (!window.confirm("Сбросить демо? Баланс, брони, настройки залов и демо-вход вернутся к началу.")) return;
+  if (!window.confirm(t("nav.resetDemoConfirm"))) return;
   await store.resetDemo();
   window.location.reload();
 }
 
-export default function Layout({ banner = {}, active, tabs = false, title = "FlexPass — один баланс для залов Бишкека", children }) {
-  useEffect(() => { document.title = title; }, [title]);
+export default function Layout({ banner = {}, active, tabs = false, title, children }) {
+  const pageTitle = title || t("site.title");
+  useEffect(() => { document.title = pageTitle; }, [pageTitle]);
 
   // Отступ снизу под нижнее меню (CSS body.has-tabs)
   useEffect(() => {
@@ -36,14 +39,15 @@ export default function Layout({ banner = {}, active, tabs = false, title = "Fle
       <DemoBanner {...banner} />
       <header className="topbar">
         <Link className="logo" to={home}>Flex<span>Pass</span></Link>
-        <nav aria-label="Разделы">
-          {role !== "gym" && link("/", "client", "Клиент")}
-          {role !== "client" && link("/gym", "gym", "Зал")}
+        <nav aria-label={t("nav.sections")}>
+          {role !== "gym" && link("/", "client", t("nav.client"))}
+          {role !== "client" && link("/gym", "gym", t("nav.gym"))}
         </nav>
         <ThemePicker />
+        <LangPicker />
         <AccountButton />
         {/* На сервере данные общие (PostgreSQL) — сбрасывать из браузера нечего */}
-        {!store.IS_SERVER && <button className="link-btn" onClick={resetDemo}>Сбросить демо</button>}
+        {!store.IS_SERVER && <button className="link-btn" onClick={resetDemo}>{t("nav.resetDemo")}</button>}
       </header>
       {tabs && <BottomNav />}
       {children}

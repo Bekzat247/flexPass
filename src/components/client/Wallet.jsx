@@ -4,16 +4,17 @@
 import { Link } from "react-router-dom";
 import Icon from "../Icon.jsx";
 import * as store from "../../lib/store.js";
-import { som, plural } from "../../lib/format.js";
+import { som } from "../../lib/format.js";
+import { t, tp, tr } from "../../i18n/index.js";
 import { currentTariff } from "./logic.js";
 
-const NOTE = "Цена визита зависит от загрузки зала: пустой зал — дешевле, час пик — дороже. Цена фиксируется в момент брони.";
-const TEST_NOTE = " Пополнение — через тестовую страницу оплаты: банк ещё не подключён, деньги не списываются.";
+const NOTE = "client.wallet.note";
+const TEST_NOTE = "client.wallet.testNote";
 
 // «≈ N визитов днём»: баланс делим на среднюю цену 11–17 в залах тарифа
 function visitsLeftText(page, tariff) {
   const n = Math.floor(store.balance() / page.avgDayPrice(tariff.classes));
-  return Number.isFinite(n) ? `≈ ${n} ${plural(n, ["визит", "визита", "визитов"])} днём` : "";
+  return Number.isFinite(n) ? tp("client.wallet.visitsLeft", n) : "";
 }
 
 export default function Wallet({ page, onTopUp }) {
@@ -23,37 +24,37 @@ export default function Wallet({ page, onTopUp }) {
   const topUp = () => store.withLogin("client", onTopUp);
   return (
     <>
-      <h1 className="hello-title">{client ? `Привет, ${u.first_name}!` : "Привет!"}</h1>
+      <h1 className="hello-title">{client ? t("client.wallet.helloName", { name: u.first_name }) : t("client.wallet.hello")}</h1>
       <section className="home-top">
         <div className="card wallet">
-          <div className="muted small" id="balanceLabel">Ваш баланс</div>
+          <div className="muted small" id="balanceLabel">{t("client.wallet.balance")}</div>
           {client ? (
             <>
               <div className="balance" id="balance">{som(store.balance())}</div>
               <div className="wallet-meta">
-                <span className="pill lime" id="tariffName">{`Тариф: ${tariff.name}`}</span>
+                <span className="pill lime" id="tariffName">{t("client.wallet.tariff", { name: tariff.name })}</span>
                 <span className="small" id="visitsLeft">{visitsLeftText(page, tariff)}</span>
               </div>
             </>
           ) : u?.role === "gym" ? (
-            <p className="small" style={{ marginTop: 8 }}>Вы вошли как владелец зала. Бронируют клиенты — ваш кабинет: <Link to="/gym">Зал</Link>.</p>
+            <p className="small" style={{ marginTop: 8 }}>{tr("client.wallet.gymOwner", {}, { link: (kids) => <Link to="/gym">{kids}</Link> })}</p>
           ) : (
             <>
               <div className="balance" id="balance">—</div>
               <div className="wallet-meta">
-                <button className="btn small" onClick={() => store.askLogin("client", null, "login")}>Войти</button>
-                <span className="small">Смотреть залы и цены можно без входа</span>
+                <button className="btn small" onClick={() => store.askLogin("client", null, "login")}>{t("client.logIn")}</button>
+                <span className="small">{t("client.wallet.browseFree")}</span>
               </div>
             </>
           )}
         </div>
-        <nav className="quick" aria-label="Быстрые действия">
-          <button id="topUp" className="quick-btn main" onClick={topUp}><Icon name="plus" />Пополнить</button>
-          <Link className="quick-btn" to="/profile"><Icon name="layers" />Тарифы</Link>
-          <Link className="quick-btn" to="/map"><Icon name="map" />Карта</Link>
+        <nav className="quick" aria-label={t("client.wallet.quick")}>
+          <button id="topUp" className="quick-btn main" onClick={topUp}><Icon name="plus" />{t("client.wallet.topUp")}</button>
+          <Link className="quick-btn" to="/profile"><Icon name="layers" />{t("client.tariffs.title")}</Link>
+          <Link className="quick-btn" to="/map"><Icon name="map" />{t("nav.map")}</Link>
         </nav>
       </section>
-      <p className="section-note" style={{ marginTop: 8 }} id="helloNote">{NOTE + TEST_NOTE}</p>
+      <p className="section-note" style={{ marginTop: 8 }} id="helloNote">{`${t(NOTE)} ${t(TEST_NOTE)}`}</p>
     </>
   );
 }

@@ -8,8 +8,9 @@ import * as store from "../lib/store.js";
 import { useStore } from "../hooks/useStore.js";
 import { METHODS, STATUS_NAMES } from "../lib/payments.js";
 import { som } from "../lib/format.js";
+import { t } from "../i18n/index.js";
 
-const TEST_TEXT = "Тестовый режим: банк ещё не подключён, деньги не списываются";
+const TEST_TEXT = "pay.testMode";
 
 function Line({ name, children }) {
   return <div className="pay-line"><span className="muted">{name}</span><span>{children}</span></div>;
@@ -27,7 +28,7 @@ export default function PayPage() {
     if (!signedIn) return;
     let alive = true;
     store.getPayment(id).then((p) => alive && setPayment(p))
-      .catch((err) => alive && setError(err.status === 404 ? "Такого платежа нет — или он не ваш." : err.message));
+      .catch((err) => alive && setError(err.status === 404 ? t("pay.notFound") : err.message));
     return () => { alive = false; };
   }, [id, signedIn]);
 
@@ -46,41 +47,40 @@ export default function PayPage() {
   if (!signedIn) {
     body = (
       <>
-        <p>Платёж виден только тому, кто его создал.</p>
-        <button className="btn" onClick={() => store.askLogin("client", null, "login")}>Войти</button>
+        <p>{t("pay.ownerOnly")}</p>
+        <button className="btn" onClick={() => store.askLogin("client", null, "login")}>{t("client.logIn")}</button>
       </>
     );
   } else if (!payment) {
-    body = <p className={error ? "warn" : "muted"}>{error || "Загружаем платёж…"}</p>;
+    body = <p className={error ? "warn" : "muted"}>{error || t("pay.loading")}</p>;
   } else {
     const m = METHODS[payment.method];
     body = (
       <>
-        <Line name="Получатель">FlexPass</Line>
-        <Line name="Платёж">{payment.number}</Line>
-        <Line name="Способ">{m ? `${m.name} (${m.note})` : payment.method}</Line>
-        <Line name="Сумма"><b>{som(payment.amount)}</b></Line>
-        {payment.bonus > 0 && <Line name="Бонус FlexPass">+{som(payment.bonus)}</Line>}
-        <Line name="Статус"><span id="payStatus">{STATUS_NAMES[payment.status] || payment.status}</span></Line>
+        <Line name={t("pay.recipient")}>FlexPass</Line>
+        <Line name={t("pay.payment")}>{payment.number}</Line>
+        <Line name={t("pay.method")}>{m ? `${m.name} (${m.note})` : payment.method}</Line>
+        <Line name={t("pay.amount")}><b>{som(payment.amount)}</b></Line>
+        {payment.bonus > 0 && <Line name={t("pay.bonus")}>+{som(payment.bonus)}</Line>}
+        <Line name={t("pay.status")}><span id="payStatus">{STATUS_NAMES[payment.status] || payment.status}</span></Line>
         {payment.status === "created" && (
           <>
             <p className="muted small" style={{ marginTop: 12 }}>
-              В настоящей версии здесь будет страница банка: номер карты, срок и CVV вводят только там.
-              FlexPass данные карты не видит и не хранит.
+              {t("pay.realBankNote")}
             </p>
             <div className="modal-actions">
-              <button className="btn ghost" id="payCancel" disabled={busy} onClick={() => finish("cancel")}>Отмена</button>
-              <button className="btn" id="payOk" disabled={busy} onClick={() => finish("pay")}>Оплатить {som(payment.amount)}</button>
+              <button className="btn ghost" id="payCancel" disabled={busy} onClick={() => finish("cancel")}>{t("pay.cancel")}</button>
+              <button className="btn" id="payOk" disabled={busy} onClick={() => finish("pay")}>{t("pay.payAmount", { sum: som(payment.amount) })}</button>
             </div>
           </>
         )}
-        {payment.status === "paid" && <p className="ok pay-result">Оплачено. На баланс зачислено {som(payment.amount + payment.bonus)}.</p>}
-        {payment.status === "cancelled" && <p className="pay-result">Платёж отменён — деньги не списаны, баланс не изменился.</p>}
+        {payment.status === "paid" && <p className="ok pay-result">{t("pay.paid", { sum: som(payment.amount + payment.bonus) })}</p>}
+        {payment.status === "cancelled" && <p className="pay-result">{t("pay.cancelled")}</p>}
         {error && <p className="warn small">{error}</p>}
         {payment.status !== "created" && (
           <div className="modal-actions">
-            <Link className="btn ghost" to="/profile">Чеки в «Профиле»</Link>
-            <Link className="btn" to="/">К залам</Link>
+            <Link className="btn ghost" to="/profile">{t("pay.toReceipts")}</Link>
+            <Link className="btn" to="/">{t("pay.toGyms")}</Link>
           </div>
         )}
       </>
@@ -88,12 +88,12 @@ export default function PayPage() {
   }
 
   return (
-    <Layout banner={{ text: TEST_TEXT }} active="client" title="Оплата — FlexPass (тестовый режим)">
+    <Layout banner={{ text: t(TEST_TEXT) }} active="client" title={t("pay.pageTitle")}>
       <main className="container pay-page">
-        <div className="test-code pay-test" role="note"><b>{TEST_TEXT}.</b>
-          <span>Это тестовая страница платёжного провайдера. Настоящий банк подключим после договора.</span></div>
+        <div className="test-code pay-test" role="note"><b>{t(TEST_TEXT)}.</b>
+          <span>{t("pay.testPage")}</span></div>
         <section className="card">
-          <h2>Оплата пополнения</h2>
+          <h2>{t("pay.title")}</h2>
           {body}
         </section>
       </main>

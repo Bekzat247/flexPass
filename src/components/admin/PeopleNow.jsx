@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { HOURS, FRESH_MINUTES } from "../../lib/config.js";
 import * as store from "../../lib/store.js";
 import { pct } from "../../lib/format.js";
+import { t, tp } from "../../i18n/index.js";
 import LoadRing from "../LoadRing.jsx";
 import { timeHM } from "./logic.js";
 import ManageCta from "./ManageCta.jsx";
@@ -33,29 +34,29 @@ export default function PeopleNow({ gym, clock, predNow, canManage }) {
   let info;
   if (!p) {
     info = HOURS.includes(clock.hour)
-      ? <span className="muted">Ещё не отмечали — клиенты видят прогноз AI ({pct(predNow)}). Нажмите кнопку, чтобы начать с прогноза.</span>
-      : <span className="muted">Сейчас зал закрыт.</span>;
+      ? <span className="muted">{t("admin.people.notYet", { p: pct(predNow) })}</span>
+      : <span className="muted">{t("admin.people.closed")}</span>;
   } else {
     const minutes = Math.max(0, Math.floor((clock.now - new Date(p.updated_at)) / 60000)); // как в pricing.js
     const fresh = minutes <= FRESH_MINUTES;
     info = (
       <>
-        <span className="muted">{`обновлено ${minutes} мин назад (в ${timeHM(p.updated_at)})`}</span><br />
+        <span className="muted">{t("admin.people.updated", { min: minutes, time: timeHM(p.updated_at) })}</span><br />
         {fresh
-          ? <span className="ok">Клиенты видят эти данные и цену по ним.</span>
-          : <span className="warn">{`Больше ${FRESH_MINUTES} минут — у клиентов снова прогноз AI. Обновите число.`}</span>}
+          ? <span className="ok">{t("admin.people.fresh")}</span>
+          : <span className="warn">{t("admin.people.stale", { min: FRESH_MINUTES })}</span>}
       </>
     );
   }
 
   return (
     <div className="card kpi people">
-      <div className="label">Сейчас в зале</div>
+      <div className="label">{t("admin.people.label")}</div>
       <div className="people-top">
         <div id="peopleRing"><LoadRing L={p ? p.n / gym.capacity : predNow} size={76} /></div>
         <div>
           <div className="value" id="peopleN">{p ? p.n : "—"}</div>
-          <div className="muted small" id="peopleCap">{`из ${gym.capacity} мест`}</div>
+          <div className="muted small" id="peopleCap">{tp("admin.people.capacity", gym.capacity)}</div>
         </div>
       </div>
       {canManage ? (

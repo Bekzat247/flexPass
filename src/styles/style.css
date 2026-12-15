@@ -650,3 +650,22 @@ label.check.method { padding-top: 6px; }
 .receipt-status { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .receipt-status a { color: var(--accent-text); }
 @media (min-width: 700px) { .package-list { grid-template-columns: repeat(3, 1fr); } }
+
+/* ---------- Шаг 32: переключатель языка RU | KY | EN ---------- */
+.lang-pick { display: inline-flex; border: 1px solid var(--border); border-radius: var(--r-pill); overflow: hidden; flex-shrink: 0; }
+.lang-pick button {
+  font: inherit; font-size: 13px; font-weight: 700; min-width: 40px; min-height: 40px; padding: 0 8px; cursor: pointer;
+  background: var(--surface-2); color: var(--muted); border: none;
+}
+.lang-pick button + button { border-left: 1px solid var(--border); }
+.lang-pick button.active { background: var(--accent); color: var(--accent-ink); }
+/* Телефон: шапка в 3 строки — «логотип … Войти» / тема, язык, сброс демо / разделы */
+@media (max-width: 699px) {
+  .topbar > .login-btn, .topbar > .account-menu { order: 1; margin-left: auto; }
+  .topbar::after { content: ""; order: 2; flex-basis: 100%; height: 0; margin-top: -8px; }
+  .topbar > .theme-pick, .topbar > .lang-pick, .topbar > .link-btn { order: 3; }
+  .topbar > .theme-pick { margin-left: 0; }
+  .topbar > .link-btn { margin-left: auto; }
+  .topbar nav { order: 4; }
+  .lang-pick button { min-width: 36px; }
+}

@@ -9,6 +9,7 @@ import * as store from "../../lib/store.js";
 import ManageCta from "./ManageCta.jsx";
 import { som, hh } from "../../lib/format.js";
 import { COMMISSION, validateSettings } from "./logic.js";
+import { t, tr } from "../../i18n/index.js";
 
 // Настройки из полей формы (у полей есть name)
 function readForm(form) {
@@ -24,7 +25,9 @@ function readForm(form) {
 // Подсказка под ценами: сколько получит зал
 function ShareHint({ s }) {
   if (validateSettings(s)) return null; // неверные цены — подсказки нет
-  return <>Вы получите от <b>{som(gymShare(s.price_min))}</b> до <b>{som(gymShare(s.price_max))}</b> за визит <span className="muted">{`(комиссия сервиса ${COMMISSION}%)`}</span></>;
+  // <m>…</m> — серая приписка про комиссию
+  return tr("admin.settings.share", { min: som(gymShare(s.price_min)), max: som(gymShare(s.price_max)), fee: COMMISSION },
+    { m: (kids) => <span className="muted">{kids}</span> });
 }
 
 export default function SettingsForm({ gym, canManage }) {
@@ -39,17 +42,17 @@ export default function SettingsForm({ gym, canManage }) {
     const error = validateSettings(s);
     setDraft(s);
     if (error) {
-      setMsg({ text: `${error} Не сохранено.`, cls: "warn" });
+      setMsg({ text: t("admin.settings.notSaved", { error }), cls: "warn" });
       return;
     }
     if (!canManage) return;
     try {
       await store.saveGymSettings(gym.id, s);
     } catch (err) {
-      setMsg({ text: `${err.message} Не сохранено.`, cls: "warn" });
+      setMsg({ text: t("admin.settings.notSaved", { error: err.message }), cls: "warn" });
       return;
     }
-    setMsg({ text: "Сохранено — цены у клиентов уже пересчитаны.", cls: "ok" });
+    setMsg({ text: t("admin.settings.saved"), cls: "ok" });
   }
 
   // Событие change браузера. В React onChange срабатывает на каждую цифру, поэтому подписываемся сами.
@@ -73,26 +76,26 @@ export default function SettingsForm({ gym, canManage }) {
     setInitial(s);
     setDraft(s);
     setFormKey((k) => k + 1);
-    setMsg({ text: "Вернули цены по умолчанию.", cls: "ok" });
+    setMsg({ text: t("admin.settings.resetDone"), cls: "ok" });
   }
 
   return (
     <section className="card" id="secPrices">
-      <h2>Цены и места</h2>
+      <h2>{t("admin.settings.title")}</h2>
       <form id="settingsForm" className="settings" key={formKey} ref={formRef}
         onInput={() => setDraft(readForm(formRef.current))}>
         <fieldset className="plain" disabled={!canManage}>
         <div className="price-fields">
-          <label>Минимальная цена, сом — зал пустой
+          <label>{t("admin.settings.min")}
             <input type="number" id="sMin" name="price_min" min="1" step="10" inputMode="numeric" defaultValue={initial.price_min} /></label>
-          <label>Максимальная цена, сом — час пик, выше не бывает
+          <label>{t("admin.settings.max")}
             <input type="number" id="sMax" name="price_max" min="1" step="10" inputMode="numeric" defaultValue={initial.price_max} /></label>
         </div>
         <div id="sShare" className="share-hint"><ShareHint s={draft} /></div>
-        <label>Мест для наших клиентов в час
+        <label>{t("admin.settings.quota")}
           <input type="number" id="sQuota" name="max_our_per_hour" min="0" step="1" inputMode="numeric" defaultValue={initial.max_our_per_hour} /></label>
         <fieldset>
-          <legend>Закрытые часы — «час пик только для своих»</legend>
+          <legend>{t("admin.settings.closed")}</legend>
           <div id="sHours" className="hour-checks">
             {HOURS.map((h) => (
               <label className="hour-check" key={h}>
@@ -104,7 +107,7 @@ export default function SettingsForm({ gym, canManage }) {
         </fieldset>
         <div id="sMsg" className="small">{msg && <span className={msg.cls}>{msg.text}</span>}</div>
         {canManage
-          ? <button type="button" id="sReset" className="btn ghost" onClick={reset}>Вернуть цены по умолчанию</button>
+          ? <button type="button" id="sReset" className="btn ghost" onClick={reset}>{t("admin.settings.reset")}</button>
           : <ManageCta />}
       </form>
     </section>

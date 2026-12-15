@@ -7,22 +7,28 @@ import {
 import { visitPrice, closeReason, isAlmostFull, currentLoad, cancelTerms, noShowRefund } from "../../lib/pricing.js";
 import * as store from "../../lib/store.js";
 import { som, weekday } from "../../lib/format.js";
+import { labels, t } from "../../i18n/index.js";
 
-// Почему час купить нельзя — подпись на кнопке часа
-export const REASON_TEXT = { full: "мест нет", gym: "зал закрыл час", quota: "наши места кончились", past: "прошло" };
-// Статус брони → подпись и цвет значка
+// Почему час купить нельзя — подпись на кнопке часа (переводится в момент чтения)
+export const REASON_TEXT = labels("client.reason", ["full", "gym", "quota", "past"]);
+// Статус брони → ключ подписи и цвет значка
 export const STATUS = {
-  pending: ["ожидает", "yellow"], arrived: ["пришёл", "green"], cancelled: ["отменена", "grey"],
-  late_cancel: ["поздняя отмена", "grey"], no_show: ["не пришёл", "red"],
+  pending: ["client.status.pending", "yellow"], arrived: ["client.status.arrived", "green"],
+  cancelled: ["client.status.cancelled", "grey"], late_cancel: ["client.status.late_cancel", "grey"],
+  no_show: ["client.status.no_show", "red"],
 };
 
 // Правило отмены (§2.1 п.5) — текст собираем из чисел в config.js, чтобы он не разошёлся с расчётом
 export const pctOf = (x) => `${Math.round(x * 100)}%`;
-export const FREE_TEXT = CANCEL_FREE_MINUTES === 60 ? "1 час" : `${CANCEL_FREE_MINUTES} мин`;
-export const CANCEL_RULE = `Отмена за ${FREE_TEXT} до начала и раньше — вернём 100% на баланс. Позже, но до начала часа — ${pctOf(LATE_CANCEL_REFUND)}, остальное получат зал и сервис. Не пришли и не отменили — ${NO_SHOW_REFUND ? `вернём ${pctOf(NO_SHOW_REFUND)}` : "деньги не вернутся"}: зал держал для вас место.`;
+export const freeText = () => (CANCEL_FREE_MINUTES === 60 ? t("client.cancel.freeHour") : t("client.cancel.freeMin", { n: CANCEL_FREE_MINUTES }));
+export const cancelRule = () => t("client.cancelRule", {
+  free: freeText(),
+  late: pctOf(LATE_CANCEL_REFUND),
+  noShow: NO_SHOW_REFUND ? t("client.noShowBack", { pct: pctOf(NO_SHOW_REFUND) }) : t("client.noShowNone"),
+});
 
 // Тариф клиента
-export const currentTariff = () => TARIFFS.find((t) => t.id === store.tariff());
+export const currentTariff = () => TARIFFS.find((x) => x.id === store.tariff());
 
 // Сколько минут до начала часа брони (дни «сегодня» и «завтра» берём из прогноза)
 export function minutesUntil(site, clock, b) {
@@ -38,14 +44,14 @@ function freeUntil(b) {
 
 // Пометка под бронью в «Мои визиты»: сколько вернётся или вернулось. left — минут до начала.
 export function visitNote(b, status, left) {
-  if (status === "pending" && left >= CANCEL_FREE_MINUTES) return `отмена бесплатно до ${freeUntil(b)}`;
+  if (status === "pending" && left >= CANCEL_FREE_MINUTES) return t("client.note.freeUntil", { time: freeUntil(b) });
   if (status === "pending" && left > 0) {
-    return `до начала ${left} мин: при отмене вернётся ${pctOf(LATE_CANCEL_REFUND)} — ${som(cancelTerms(b.price, left).refund)}`;
+    return t("client.note.late", { min: left, pct: pctOf(LATE_CANCEL_REFUND), sum: som(cancelTerms(b.price, left).refund) });
   }
-  if (status === "late_cancel") return `поздняя отмена: вернулось ${som(b.refund)} из ${som(b.price)}`;
-  if (status === "cancelled") return `вернулось на баланс ${som(b.refund ?? b.price)}`;
+  if (status === "late_cancel") return t("client.note.lateDone", { refund: som(b.refund), price: som(b.price) });
+  if (status === "cancelled") return t("client.note.cancelled", { sum: som(b.refund ?? b.price) });
   if (status === "no_show") {
-    return `не пришли: на баланс возвращается ${som(b.refund ?? noShowRefund(b.price))} из ${som(b.price)} (${pctOf(NO_SHOW_REFUND)}), остальное — залу за место`;
+    return t("client.note.noShow", { refund: som(b.refund ?? noShowRefund(b.price)), price: som(b.price), pct: pctOf(NO_SHOW_REFUND) });
   }
   return "";
 }
@@ -57,7 +63,7 @@ export function cancelTermsOf(b, left) {
 }
 
 // Фитнес-профиль: интересы — категории залов (фитнес, йога, пилатес), часы — TIMES в config.js
-const INTEREST_WORD = { fitness: "фитнес", yoga: "йога", pilates: "пилатес" };
+const INTEREST_WORD = labels("client.why", ["fitness", "yoga", "pilates"]);
 const TIME_HOURS = { morning: [7, 10], day: [11, 16], evening: [17, 22] };
 
 // Часы, когда зал не работает (open_hour — первый час, close_hour — начало последнего)
@@ -67,7 +73,7 @@ export function clientLogic(site, clock) {
   const gymById = (id) => site.gyms.find((g) => g.id === id);
   const isOpenNow = () => HOURS.includes(clock.hour);
   // «сегодня», «завтра» или «Пн» — рядом всегда дата
-  const dayWord = (day) => (day === site.today ? "сегодня" : day === site.tomorrow ? "завтра" : weekday(day));
+  const dayWord = (day) => (day === site.today ? t("client.day.today") : day === site.tomorrow ? t("client.day.tomorrow") : weekday(day));
   // Дни прогноза, начиная с сегодняшнего; бронировать можно только сегодня и завтра
   const weekDays = () => site.forecast.days.filter((d) => d >= site.today);
   const canBook = (day) => day === site.today || day === site.tomorrow;
@@ -118,8 +124,8 @@ export function clientLogic(site, clock) {
 
   // Залы под выбранные фильтры (без учёта тарифа)
   function filteredGyms(filters) {
-    const { district: d, class: c, category: t } = filters;
-    return site.gyms.filter((g) => (!d || g.district === d) && (!c || g.class === c) && (!t || categoryOf(g) === t));
+    const { district: d, class: c, category: k } = filters;
+    return site.gyms.filter((g) => (!d || g.district === d) && (!c || g.class === c) && (!k || categoryOf(g) === k));
   }
 
   // По чему сортировать: «Дешевле сейчас» — цена, «Меньше людей» — загрузка
@@ -153,7 +159,7 @@ export function clientLogic(site, clock) {
     const open = gyms.flatMap(next24h).filter((x) => x.open);
     if (!open.length) return [];
     const maxPrice = Math.max(...open.map((x) => x.price));
-    const goodTime = (x) => (profile?.times || []).some((t) => x.hour >= TIME_HOURS[t][0] && x.hour <= TIME_HOURS[t][1]);
+    const goodTime = (x) => (profile?.times || []).some((time) => x.hour >= TIME_HOURS[time][0] && x.hour <= TIME_HOURS[time][1]);
     const nearby = (x) => Boolean(profile?.district) && x.gym.district === profile.district;
     const score = (x) => x.price / maxPrice + x.L - (goodTime(x) ? 0.2 : 0) - (nearby(x) ? 0.15 : 0);
     const best = new Map(); // зал → лучший час
@@ -164,7 +170,7 @@ export function clientLogic(site, clock) {
       ...x,
       why: [
         liked.length && INTEREST_WORD[categoryOf(x.gym)],
-        goodTime(x) && "ваше время", nearby(x) && "ваш район",
+        goodTime(x) && t("client.why.time"), nearby(x) && t("client.why.district"),
       ].filter(Boolean),
     }));
   }

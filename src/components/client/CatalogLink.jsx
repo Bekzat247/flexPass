@@ -2,14 +2,15 @@
 import { Link } from "react-router-dom";
 import { useLoad } from "../../hooks/useSiteData.js";
 import { loadPlaces } from "../../lib/data.js";
+import { t, tp } from "../../i18n/index.js";
 
 export default function CatalogLink() {
   const { data } = useLoad("places", loadPlaces);
   const n = data ? data.places.filter((p) => !p.gym_id).length : null;
   return (
     <Link to="/map" className="card catalog-link" id="catalogLink">
-      <b>{n ? `Ещё ${n} настоящих мест Бишкека — на карте` : "Настоящие места Бишкека — на карте"}</b>
-      <span className="muted small">Фитнес, йога и пилатес из OpenStreetMap: адреса, часы, контакты. Они ещё не подключены к FlexPass — загрузки, цен и брони у них нет.</span>
+      <b>{n ? tp("client.catalog.more", n) : t("client.catalog.all")}</b>
+      <span className="muted small">{t("client.catalog.note")}</span>
     </Link>
   );
 }

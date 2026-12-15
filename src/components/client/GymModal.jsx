@@ -9,10 +9,11 @@ import WeekDayHour from "../ai/WeekDayHour.jsx";
 import * as store from "../../lib/store.js";
 import { visitPrice } from "../../lib/pricing.js";
 import { bestTime, openHours } from "../../lib/forecast.js";
-import { HOURS, CLASS_NAMES, TYPE_NAMES } from "../../lib/config.js";
+import { HOURS, CLASS_NAMES, TYPE_NAMES, districtName } from "../../lib/config.js";
 import { som, pct, hh, shortDate, loadLevel } from "../../lib/format.js";
+import { t, tr } from "../../i18n/index.js";
 import { EXAMPLE_NOTE } from "../map/MapCard.jsx";
-import { REASON_TEXT, CANCEL_RULE, currentTariff } from "./logic.js";
+import { REASON_TEXT, cancelRule, currentTariff } from "./logic.js";
 
 // Код брони «FP-XXXX», которого ещё нет среди броней (в серверном режиме код выдаёт бэкенд)
 function newCode() {
@@ -59,8 +60,9 @@ function GymModalBody({ page, ai, target, onClose, onBooked }) {
   const visible = slots.filter((x) => x.reason !== "past");
   // Лучшее время выбранного дня: самые свободные часы подряд (прогноз AI), только ещё не начавшиеся
   const best = bestTime(slots.map((x) => x.L), openHours(gym, s.closed_hours), (h) => day === site.today && h <= page.clock.hour);
-  const sub = `${CLASS_NAMES[gym.class]} · ${TYPE_NAMES[gym.type]} · ${s.price_min}–${s.price_max} сом · вместимость ${gym.capacity}`
-    + (gym.forecast_from ? ` · прогноз AI — по похожему залу «${gym.forecast_from.name}» (синтетические данные)` : "");
+  const sub = [CLASS_NAMES[gym.class], TYPE_NAMES[gym.type], t("unit.som", { n: `${s.price_min}–${s.price_max}` }),
+    t("client.gym.capacity", { n: gym.capacity })].join(" · ")
+    + (gym.forecast_from ? ` · ${t("client.gym.forecastFrom", { name: gym.forecast_from.name })}` : "");
 
   function pickDay(d) { setDay(d); setHour(null); setError(""); }
   function pickHour(h) { setHour(h); setError(""); }
@@ -77,15 +79,15 @@ function GymModalBody({ page, ai, target, onClose, onBooked }) {
     const tariff = currentTariff();
     // Проверки (docs/SPEC.md §2.1): тариф, час открыт и квота, баланс
     if (!tariff.classes.includes(gym.class)) {
-      return setError(`Тариф «${tariff.name}» не включает залы класса «${CLASS_NAMES[gym.class]}». Смените тариф внизу страницы.`);
+      return setError(t("client.gym.errTariff", { tariff: tariff.name, class: CLASS_NAMES[gym.class] }));
     }
-    if (!x.open) return setError(`Этот час купить нельзя: ${REASON_TEXT[x.reason]}.`);
+    if (!x.open) return setError(t("client.gym.errClosed", { reason: REASON_TEXT[x.reason] }));
     // Цена фиксируется в момент брони. Если она изменилась, пока клиент смотрел, — честно говорим
     // (setError перерисует окно, и на кнопке будет новая цена)
     if (x.price !== sel.price) {
-      return setError(`Цена изменилась, пока вы выбирали: теперь ${som(x.price)}. Нажмите «Забронировать» ещё раз.`);
+      return setError(t("client.gym.errPrice", { price: som(x.price) }));
     }
-    if (store.balance() < x.price) return setError(`Не хватает ${som(x.price - store.balance())}. Нажмите «Пополнить».`);
+    if (store.balance() < x.price) return setError(t("client.gym.errBalance", { sum: som(x.price - store.balance()) }));
 
     const booking = { code: store.IS_SERVER ? null : newCode(), gym_id: gym.id, date: day, hour, price: x.price };
     setBusy(true);
@@ -103,45 +105,45 @@ function GymModalBody({ page, ai, target, onClose, onBooked }) {
     <>
       <div className="modal-head">
         <div>
-          <h3 id="mTitle">{gym.name} · {gym.district}</h3>
-          {gym.is_demo && <span className="badge sample">{EXAMPLE_NOTE}</span>}
+          <h3 id="mTitle">{gym.name} · {districtName(gym.district)}</h3>
+          {gym.is_demo && <span className="badge sample">{t(EXAMPLE_NOTE)}</span>}
           <div id="mSub" className="muted small">{sub}</div>
         </div>
-        <button className="close" data-close="gymModal" aria-label="Закрыть" onClick={onClose}>×</button>
+        <button className="close" data-close="gymModal" aria-label={t("client.close")} onClick={onClose}>×</button>
       </div>
       <div className="tabs" id="mDays">
         {[site.today, site.tomorrow].filter(Boolean).map((d) => (
           <button key={d} className={d === day ? "pill active" : "pill"} data-day={d} onClick={() => pickDay(d)}>
-            {d === site.today ? "Сегодня" : "Завтра"} {shortDate(d)}
+            {t(d === site.today ? "client.day.todayCap" : "client.day.tomorrowCap")} {shortDate(d)}
           </button>
         ))}
       </div>
       {/* Клик по столбику выбирает час (ошибку при этом не стираем — как в старой версии) */}
       <div className="chart-box"><HourChart page={page} slots={slots} onPick={setHour} /></div>
       <div className="legend">
-        <span><i className="sw-green" />загрузка (прогноз AI)</span>
-        <span><i className="sw-accent" />цена, сом</span>
-        <span>прошедшие часы приглушены, текущий обведён</span>
+        <span><i className="sw-green" />{t("client.gym.legendLoad")}</span>
+        <span><i className="sw-accent" />{t("client.gym.legendPrice")}</span>
+        <span>{t("client.gym.legendPast")}</span>
       </div>
       {best && (
         <p className="best-time" id="mBestTime">
-          Лучшее время {day === site.today ? "сегодня" : "завтра"}: <b>{hh(best.from)}–{hh(best.to)}</b>
-          {" "}<button className="link-btn" onClick={() => pickBest(day, best.from)}>выбрать {hh(best.from)}</button>
+          {tr(day === site.today ? "client.gym.bestToday" : "client.gym.bestTomorrow", { range: `${hh(best.from)}–${hh(best.to)}` })}
+          {" "}<button className="link-btn" onClick={() => pickBest(day, best.from)}>{t("client.gym.pickTime", { time: hh(best.from) })}</button>
         </p>
       )}
-      <h4 style={{ margin: "16px 0 8px" }}>Выберите час</h4>
+      <h4 style={{ margin: "16px 0 8px" }}>{t("client.gym.chooseHour")}</h4>
       <div className="hours" id="mHours">
         {visible.length
           ? visible.map((x) => <HourChip key={x.hour} x={x} selected={sel && x.hour === sel.hour} onPick={pickHour} />)
-          : <p className="muted">На сегодня часов не осталось — откройте «Завтра».</p>}
+          : <p className="muted">{t("client.gym.noHoursToday")}</p>}
       </div>
       {/* Правило отмены — до кнопки, чтобы клиент видел его заранее (docs/SPEC.md §2.1). В пилоте — без денег. */}
       <p className="muted small" id="mRule" style={{ marginTop: 16 }}>
-        {`Цена фиксируется в момент брони. ${CANCEL_RULE}`}
+        {`${t("client.priceFixed")} ${cancelRule()}`}
       </p>
       <div id="mError" className="error">{error}</div>
       <button id="mBook" ref={bookRef} className="btn big" disabled={!sel || busy} onClick={book}>
-        {sel ? `Забронировать за ${som(sel.price)}` : "Выберите час"}
+        {sel ? t("client.gym.bookFor", { price: som(sel.price) }) : t("client.gym.chooseHour")}
       </button>
       <div className="modal-section" id="mWeek">
         <WeekDayHour site={site} estimate={ai?.estimate} metrics={ai?.metrics} gym={gym} closed={s.closed_hours} clock={page.clock}

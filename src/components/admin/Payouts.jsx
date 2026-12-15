@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import * as store from "../../lib/store.js";
 import { som, hh, shortDate } from "../../lib/format.js";
-import { COMMISSION, LATE_KEPT, addDays, downloadCsv, payoutWeek } from "./logic.js";
+import { t } from "../../i18n/index.js";
+import { COMMISSION, LATE_KEPT, STATUS, addDays, downloadCsv, payoutWeek } from "./logic.js";
 
 // Сервер: прошлые недели из таблицы payouts (закрытые недели) + текущая
 function History({ gymId, version }) {
@@ -15,28 +16,31 @@ function History({ gymId, version }) {
     return () => { alive = false; };
   }, [gymId, version]);
   if (error) return <p className="warn small">{error}</p>;
-  if (!weeks) return <p className="muted small">Загружаем прошлые недели…</p>;
+  if (!weeks) return <p className="muted small">{t("admin.loadingWeeks")}</p>;
   const past = weeks.filter((w) => w.status === "paid");
-  if (!past.length) return <p className="muted small">Прошлых недель с визитами пока нет.</p>;
+  if (!past.length) return <p className="muted small">{t("admin.payouts.noPast")}</p>;
   return (
     <>
-      <h3 style={{ margin: "16px 0 8px" }}>Прошлые недели</h3>
+      <h3 style={{ margin: "16px 0 8px" }}>{t("admin.payouts.pastTitle")}</h3>
       <div className="table-wrap">
         <table className="metrics compact">
-          <thead><tr><th>Неделя</th><th>Визитов</th><th>Клиенты заплатили</th><th>Комиссия</th><th>Залу</th><th>Статус</th></tr></thead>
+          <thead><tr>
+            <th>{t("admin.payouts.col.week")}</th><th>{t("admin.payouts.col.visits")}</th><th>{t("admin.payouts.col.paid")}</th>
+            <th>{t("admin.payouts.col.fee")}</th><th>{t("admin.payouts.col.toGym")}</th><th>{t("admin.payouts.col.status")}</th>
+          </tr></thead>
           <tbody>
             {past.map((w) => (
               <tr key={w.from}>
                 <td>{`${shortDate(w.from)}–${shortDate(w.to)}`}{w.is_synthetic ? " *" : ""}</td>
                 <td>{w.visits}</td><td>{som(w.kept)}</td><td>{som(w.fee)}</td><td>{som(w.share)}</td>
-                <td><span className="badge green">выплачено {shortDate(w.pay_date)}</span></td>
+                <td><span className="badge green">{t("admin.payouts.paidOn", { date: shortDate(w.pay_date) })}</span></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       {past.some((w) => w.is_synthetic) && (
-        <p className="muted small" style={{ marginTop: 8 }}>* Смоделировано: синтетическая история зала-примера, не реальные клиенты и не реальные деньги.</p>
+        <p className="muted small" style={{ marginTop: 8 }}>{t("admin.payouts.syntheticPast")}</p>
       )}
     </>
   );
@@ -47,7 +51,8 @@ export default function Payouts({ site, gym, statusOf }) {
 
   const w = payoutWeek(gym.id, site.today, statusOf);
   const n = (key) => w.rows.filter((r) => r.key === key).length;
-  const extra = [n("no_show") && `не пришли: ${n("no_show")}`, n("late_cancel") && `поздние отмены: ${n("late_cancel")}`].filter(Boolean);
+  const extra = [n("no_show") && t("admin.payouts.noShows", { n: n("no_show") }),
+    n("late_cancel") && t("admin.extra.lateCancels", { n: n("late_cancel") })].filter(Boolean);
   const synthetic = w.rows.filter((r) => r.synthetic).length;
 
   async function csv() {
@@ -63,49 +68,53 @@ export default function Payouts({ site, gym, statusOf }) {
   return (
     <section className="card" id="secPayouts">
       <div className="section-head">
-        <h2>Выплаты</h2>
-        <button className="btn ghost small" id="csvBtn" disabled={!w.rows.length} onClick={csv}>Скачать отчёт CSV</button>
+        <h2>{t("admin.payouts.title")}</h2>
+        <button className="btn ghost small" id="csvBtn" disabled={!w.rows.length} onClick={csv}>{t("admin.payouts.csv")}</button>
       </div>
       {csvError && <p className="warn small">{csvError}</p>}
       <p className="muted small" id="payoutPeriod">
-        {`Неделя ${shortDate(w.from)}–${shortDate(w.to)} · выплата залу ${shortDate(addDays(w.to, 1))}`}
+        {t("admin.payouts.period", { from: shortDate(w.from), to: shortDate(w.to), pay: shortDate(addDays(w.to, 1)) })}
       </p>
-      <p className="muted small" style={{ marginBottom: 12 }}>
-        Клиент платит нам при брони, залу мы платим раз в неделю по этому отчёту.
-        В отчёте визиты «пришёл», «не пришёл» и «поздняя отмена»: при неявке и при поздней отмене клиенту возвращается половина цены, вторая половина делится как за визит — зал получает свою долю. В демо — без реальных денег.
-      </p>
+      <p className="muted small" style={{ marginBottom: 12 }}>{t("admin.payouts.howItWorks")}</p>
       <div id="payouts">
         {w.rows.length ? (
           <>
             <div className="table-wrap">
               <table className="metrics compact">
-                <thead><tr><th>Код</th><th>Дата</th><th>Час</th><th>Сумма</th><th>Статус</th><th>Залу</th></tr></thead>
+                <thead><tr>
+                  <th>{t("admin.payouts.col.code")}</th><th>{t("admin.payouts.col.date")}</th><th>{t("admin.payouts.col.hour")}</th>
+                  <th>{t("admin.payouts.col.sum")}</th><th>{t("admin.payouts.col.status")}</th><th>{t("admin.payouts.col.toGym")}</th>
+                </tr></thead>
                 <tbody>
                   {w.rows.map((r) => (
                     <tr key={r.code}>
                       <td>{r.code}{r.synthetic ? " *" : ""}</td><td>{shortDate(r.date)}</td><td>{hh(r.hour)}</td>
-                      <td>{som(r.kept)}</td><td>{r.status}</td><td>{som(r.share)}</td>
+                      <td>{som(r.kept)}</td><td>{t(STATUS[r.key][0])}</td><td>{som(r.share)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             {n("late_cancel") > 0 && (
-              <p className="muted small" style={{ marginTop: 8 }}>{`Поздняя отмена: в сумму идёт удержанная часть цены брони (${LATE_KEPT}).`}</p>
+              <p className="muted small" style={{ marginTop: 8 }}>{t("admin.payouts.lateNote", { kept: LATE_KEPT })}</p>
             )}
             {synthetic > 0 && (
-              <p className="muted small" style={{ marginTop: 8 }}>{`* Смоделировано: ${synthetic} из ${w.rows.length} строк — синтетическая история зала-примера.`}</p>
+              <p className="muted small" style={{ marginTop: 8 }}>{t("admin.payouts.syntheticRows", { n: synthetic, total: w.rows.length })}</p>
             )}
           </>
         ) : (
-          <p className="muted small">За эту неделю визитов пока нет: в отчёт попадают брони со статусом «пришёл», «не пришёл» и «поздняя отмена».</p>
+          <p className="muted small">{t("admin.payouts.empty")}</p>
         )}
         <div className="money-line">
-          <span className="muted">{`Клиенты заплатили, визитов: ${w.rows.length}${extra.length ? ` (${extra.join(", ")})` : ""}`}</span>
+          <span className="muted">
+            {extra.length
+              ? t("admin.payouts.clientsPaidExtra", { n: w.rows.length, list: extra.join(", ") })
+              : t("admin.payouts.clientsPaid", { n: w.rows.length })}
+          </span>
           <b>{som(w.kept)}</b>
         </div>
-        <div className="money-line"><span className="muted">{`Комиссия сервиса ${COMMISSION}%`}</span><b>{som(w.fee)}</b></div>
-        <div className="money-line"><span>К выплате залу</span><b className="ok">{som(w.share)}</b></div>
+        <div className="money-line"><span className="muted">{t("admin.money.commission", { p: COMMISSION })}</span><b>{som(w.fee)}</b></div>
+        <div className="money-line"><span>{t("admin.payouts.toPay")}</span><b className="ok">{som(w.share)}</b></div>
         {store.IS_SERVER && <History gymId={gym.id} version={w.rows.length} />}
       </div>
     </section>

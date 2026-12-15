@@ -1,20 +1,13 @@
-// Форматы и цвета для всех экранов (раньше были в js/ui.js).
+// Форматы и цвета для всех экранов. Слова — на языке сайта (src/i18n), числа — через Intl (num).
 import { LOAD_LEVELS } from "./config.js";
+import { labels, num, t } from "../i18n/index.js";
 
-export const som = (n) => `${Math.round(n).toLocaleString("ru-RU")} сом`;
+export const som = (n) => t("unit.som", { n: num(Math.round(n)) });
 export const pct = (L) => `${Math.round(L * 100)}%`;
 export const hh = (h) => `${String(h).padStart(2, "0")}:00`;
 export const shortDate = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}`;
-const WEEKDAYS = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
-export const weekday = (iso) => WEEKDAYS[new Date(`${iso}T12:00:00`).getDay()];
-
-// 1 визит, 2 визита, 5 визитов
-export function plural(n, [one, few, many]) {
-  const d = n % 10, dd = n % 100;
-  if (d === 1 && dd !== 11) return one;
-  if (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) return few;
-  return many;
-}
+const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];   // как Date.getDay(): 0 — воскресенье
+export const weekday = (iso) => t(`day.short.${DAY_KEYS[new Date(`${iso}T12:00:00`).getDay()]}`);
 
 // Уровень загрузки: green < 40%, yellow 40–75%, red > 75%. Цвет всегда дублируем текстом.
 export function loadLevel(L) {
@@ -22,7 +15,7 @@ export function loadLevel(L) {
   if (L <= LOAD_LEVELS.red) return "yellow";
   return "red";
 }
-export const LEVEL_WORD = { green: "свободно", yellow: "средне", red: "много людей" };
+export const LEVEL_WORD = labels("level", ["green", "yellow", "red"]);
 export const loadText = (L) => `${pct(L)} · ${LEVEL_WORD[loadLevel(L)]}`;
 
 // Цвета для графиков Chart.js и карты: они рисуют на canvas, куда CSS не доходит.

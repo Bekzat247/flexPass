@@ -14,10 +14,11 @@ import { CENTER, TOP_N, mapItems, countByCategory, filterList, sortList } from "
 import SortPills from "../components/map/SortPills.jsx";
 import GymMap from "../components/map/GymMap.jsx";
 import MapList from "../components/map/MapList.jsx";
-
-const BANNER = "Карта: настоящие места Бишкека из OpenStreetMap — без цифр; загрузка и цены — только у залов FlexPass";
+import { t, tp, tr } from "../i18n/index.js";
 
 export default function MapPage() {
+  const banner = { text: t("map.banner") };
+  const title = t("map.pageTitle");
   const store = useStore();
   const navigate = useNavigate();
   const places = useLoad("places", loadPlaces);
@@ -27,25 +28,25 @@ export default function MapPage() {
   const [query, setQuery] = useState("");
   const [all, setAll] = useState(false);          // показать весь список, а не первые TOP_N
   const [origin, setOrigin] = useState(CENTER);   // откуда считаем «ближе»
-  const [originNote, setOriginNote] = useState("«Ближе» — от центра Бишкека (площадь Ала-Тоо).");
+  const [originNote, setOriginNote] = useState("map.origin.noteCenter");   // ключ словаря подсказки под «Рядом со мной»
   const mapRef = useRef(null);     // карта Leaflet
   const markersRef = useRef({});   // "kind-id" → точка на карте
 
   // Геолокация: только по кнопке и с разрешения браузера, никуда не отправляется
   function locate() {
     if (!navigator.geolocation) {
-      setOriginNote("Браузер не умеет определять место — «ближе» считаем от центра Бишкека.");
+      setOriginNote("map.origin.noteNoGeo");
       return;
     }
-    setOriginNote("Спрашиваем разрешение браузера…");
+    setOriginNote("map.origin.noteAsking");
     navigator.geolocation.getCurrentPosition((pos) => {
-      const me = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "от вас" };
+      const me = { lat: pos.coords.latitude, lon: pos.coords.longitude, labelKey: "map.origin.fromYou" };
       setOrigin(me);
-      setOriginNote("«Ближе» — от вас. Место остаётся в этом браузере и никуда не отправляется.");
+      setOriginNote("map.origin.noteYou");
       setSort("near");
       mapRef.current?.setView([me.lat, me.lon], 14);
     }, () => {
-      setOriginNote("Нет разрешения на геолокацию — «ближе» считаем от центра Бишкека.");
+      setOriginNote("map.origin.noteDenied");
     }, { timeout: 10000 });
   }
 
@@ -65,7 +66,7 @@ export default function MapPage() {
   const error = places.error || site.error;
   if (error) {
     return (
-      <Layout banner={{ text: BANNER }} active="client" title="FlexPass — спортзалы, йога и пилатес Бишкека на карте" tabs>
+      <Layout banner={banner} active="client" title={title} tabs>
         <main className="container"><FatalError error={error} /></main>
       </Layout>
     );
@@ -80,13 +81,13 @@ export default function MapPage() {
   const hasGyms = items.some((x) => x.kind === "gym");
 
   return (
-    <Layout banner={{ text: BANNER }} active="client" title="FlexPass — спортзалы, йога и пилатес Бишкека на карте" tabs>
+    <Layout banner={banner} active="client" title={title} tabs>
       <main className="container">
-        <h1 style={{ marginTop: 16 }}>Спортзалы, йога и пилатес Бишкека</h1>
+        <h1 style={{ marginTop: 16 }}>{t("map.h1")}</h1>
         <p className="card map-note">
-          <b>{ready ? `${real} настоящих мест` : "Настоящие места"} города — из OpenStreetMap:</b> название, адрес, часы, контакты.
-          {" "}Они ещё не подключены к FlexPass, поэтому загрузки и цен у них нет — мы их не выдумываем.
-          {" "}Загрузка, цены и бронь — у залов FlexPass; сейчас это залы-примеры <span className="pin-example inline" aria-hidden="true"></span> с выдуманными цифрами.
+          {tr("map.note.lead", { places: ready ? tp("map.note.places", real) : t("map.note.placesNoCount") })}
+          {" "}{t("map.note.noData")}
+          {" "}{tr("map.note.examples", { pin: <span className="pin-example inline" aria-hidden="true"></span> })}
         </p>
 
         {ready && (
@@ -94,30 +95,32 @@ export default function MapPage() {
             <SortPills sort={sort} onSort={setSort} counts={countByCategory(items)} category={category}
               onCategory={setCategory} query={query} onQuery={setQuery} />
             <div className="row" style={{ flexWrap: "wrap", margin: "8px 0 12px" }}>
-              <button className="btn ghost small" id="locate" onClick={locate}>Рядом со мной</button>
-              <span className="muted small" id="originNote">{originNote}</span>
+              <button className="btn ghost small" id="locate" onClick={locate}>{t("map.locate")}</button>
+              <span className="muted small" id="originNote">{t(originNote)}</span>
             </div>
 
             <GymMap list={list} me={me} mapRef={mapRef} markersRef={markersRef} onOpenGym={openGym} onConnect={connect} />
             <div className="legend">
-              <span><i className="dot-place"></i>настоящее место — без цифр</span>
-              <span><i className="pin-example inline"></i>пример — выдуманный зал, цифры смоделированы</span>
-              {hasGyms && <span><i className="dot-gym"></i>подключён к FlexPass</span>}
-              <span>нажмите на точку — адрес, часы и ссылки</span>
+              <span><i className="dot-place"></i>{t("map.legend.place")}</span>
+              <span><i className="pin-example inline"></i>{t("map.legend.example")}</span>
+              {hasGyms && <span><i className="dot-gym"></i>{t("map.connected")}</span>}
+              <span>{t("map.legend.tap")}</span>
             </div>
 
             <section className="section">
-              <h2 id="listTitle">{`Места · ${list.length}`}</h2>
+              <h2 id="listTitle">{t("map.list.title", { n: list.length })}</h2>
               <p className="section-note" id="listNote">
-                {`Сначала ${sort === "near" ? `ближайшие — ${origin.label}` : "по алфавиту"}. Данные OpenStreetMap могут быть неполными.`}
+                {sort === "near" ? t("map.list.noteNear", { origin: t(origin.labelKey) }) : t("map.list.noteName")}
               </p>
               {list.length ? <MapList list={shown} onShow={showOnMap} onOpenGym={openGym} onConnect={connect} />
-                : <p className="muted">Ничего не нашли. Измените поиск или вид.</p>}
+                : <p className="muted">{t("map.list.empty")}</p>}
               {!all && list.length > TOP_N && (
-                <button className="btn ghost" style={{ marginTop: 12 }} onClick={() => setAll(true)}>Показать все</button>
+                <button className="btn ghost" style={{ marginTop: 12 }} onClick={() => setAll(true)}>{t("map.list.showAll")}</button>
               )}
               <p className="muted small" style={{ marginTop: 12 }}>
-                Источник: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>, лицензия ODbL.
+                {tr("map.source", {
+                  link: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{t("map.osmContributors")}</a>,
+                })}
               </p>
             </section>
           </>

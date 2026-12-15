@@ -5,33 +5,35 @@ import FeatureImportance from "./FeatureImportance.jsx";
 import HowItWorks from "./HowItWorks.jsx";
 import PublicCheck from "./PublicCheck.jsx";
 import Limits from "./Limits.jsx";
-import { num, pp, period } from "./aiFormat.js";
+import { num, pp, period, weatherNote } from "./aiFormat.js";
+import { t } from "../../i18n/index.js";
 
 export default function AiDetails({ ai }) {
   const { metrics: m, importance, pub, pubTest } = ai;
   return (
     <details className="card fold" id="aiDetails">
-      <summary><h2>Подробнее о модели</h2></summary>
+      <summary><h2>{t("ai.details.title")}</h2></summary>
       <div className="fold-body">
-        <h3>Средняя ошибка</h3>
+        <h3>{t("ai.details.maeTitle")}</h3>
         <p>
-          В среднем AI ошибается на ≈ {num(m.mae_model_people)} человека на зал в час, простой способ «как неделю назад» — на ≈ {num(m.mae_baseline_week_people)}.
+          {t("ai.details.mae", { model: num(m.mae_model_people), base: num(m.mae_baseline_week_people) })}
         </p>
         <p className="muted small">
-          Для специалистов: MAE {pp(m.mae_model_pp)} загрузки против {pp(m.mae_baseline_week_pp)} у «неделю назад»
-          и {pp(m.mae_baseline_4w_pp)} у «среднее за 4 недели» (п.п. — процентные пункты вместимости). Модель — {m.model_name}.
+          {t("ai.details.maePro", {
+            model: pp(m.mae_model_pp), week: pp(m.mae_baseline_week_pp), w4: pp(m.mae_baseline_4w_pp), name: m.model_name,
+          })}
         </p>
 
-        <h3>Откуда данные</h3>
+        <h3>{t("ai.details.dataTitle")}</h3>
         <p className="muted">
-          Посещения залов-примеров — синтетические данные: мы сгенерировали их по правилам (часы, день недели, вид зала, погода, шум).
-          Погода настоящая — Бишкек, Open-Meteo. Обучение {period(m.train_period)}, проверка {period(m.val_period)}, тест {period(m.test_period)}:
-          разбиение по времени, тестовые дни модель не видела. {m.weather_effect_note}
+          {t("ai.details.data", {
+            train: period(m.train_period), val: period(m.val_period), test: period(m.test_period), weather: weatherNote(m.weather_effect_note),
+          })}
         </p>
 
         {importance && <FeatureImportance importance={importance} />}
         <HowItWorks />
-        {pub && pubTest && <section className="card public-box section"><PublicCheck p={pub} t={pubTest} /></section>}
+        {pub && pubTest && <section className="card public-box section"><PublicCheck p={pub} test={pubTest} /></section>}
         <Limits m={m} />
       </div>
     </details>

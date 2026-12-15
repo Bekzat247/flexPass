@@ -2,10 +2,11 @@
 //   days, hours — подписи строк и столбцов; predsOf(day) — загрузка 0…1 на часы hours;
 //   closedHours — часы, закрытые залом (серые); marked — Set клеток «день|час», которые обвести;
 //   mini — компактный вид (в окне зала); id — id самой сетки (для тестов); style — отступы обёртки.
+import { t } from "../i18n/index.js";
 import { Fragment } from "react";
 import { hh, loadLevel, pct, shortDate, weekday } from "../lib/format.js";
 
-export default function Heatmap({ id, style, days, hours, predsOf, closedHours = [], closedText = "час закрыт залом", marked = new Set(), mini = false }) {
+export default function Heatmap({ id, style, days, hours, predsOf, closedHours = [], closedText, marked = new Set(), mini = false }) {
   return (
     <div className="heatmap-wrap" style={style}>
       <div className={`heatmap${mini ? " mini" : ""}`} id={id}>
@@ -20,7 +21,7 @@ export default function Heatmap({ id, style, days, hours, predsOf, closedHours =
                 const L = preds[i];
                 const closed = closedHours.includes(h);
                 const cls = ["hm-c", closed ? "closed" : loadLevel(L), marked.has(`${day}|${h}`) ? "best" : ""].join(" ");
-                const title = `${weekday(day)} ${shortDate(day)}, ${hh(h)}: ${pct(L)}${closed ? ` · ${closedText}` : ""}`;
+                const title = `${weekday(day)} ${shortDate(day)}, ${hh(h)}: ${pct(L)}${closed ? ` · ${closedText || t("heatmap.closed")}` : ""}`;
                 return <div key={h} className={cls} title={title}>{Math.round(L * 100)}</div>;
               })}
             </Fragment>

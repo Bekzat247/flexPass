@@ -4,11 +4,12 @@ import { gymShare, keptPrice } from "../../lib/pricing.js";
 import { bishkekNow } from "../../lib/data.js";
 import * as store from "../../lib/store.js";
 import { hh } from "../../lib/format.js";
+import { t, locale } from "../../i18n/index.js";
 
-// Статус брони → [подпись, цвет значка]
+// Статус брони → [ключ подписи, цвет значка]; подпись — t(STATUS[s][0])
 export const STATUS = {
-  pending: ["ожидает", "yellow"], arrived: ["пришёл", "green"], cancelled: ["отменена", "grey"],
-  late_cancel: ["поздняя отмена", "grey"], no_show: ["не пришёл", "red"],
+  pending: ["admin.status.pending", "yellow"], arrived: ["admin.status.arrived", "green"], cancelled: ["admin.status.cancelled", "grey"],
+  late_cancel: ["admin.status.late_cancel", "grey"], no_show: ["admin.status.no_show", "red"],
 };
 // Сколько процентов цены остаётся у сервиса при поздней отмене: 1 − 0.5 = «50%»
 export const LATE_KEPT = `${Math.round((1 - LATE_CANCEL_REFUND) * 100)}%`;
@@ -16,7 +17,7 @@ export const LATE_KEPT = `${Math.round((1 - LATE_CANCEL_REFUND) * 100)}%`;
 export const COMMISSION = Math.round(PRICING.commission * 100);
 
 // «14:05» по времени Бишкека
-export const timeHM = (iso) => new Date(iso).toLocaleTimeString("ru-RU", { timeZone: "Asia/Bishkek", hour: "2-digit", minute: "2-digit" });
+export const timeHM = (iso) => new Date(iso).toLocaleTimeString(locale(), { timeZone: "Asia/Bishkek", hour: "2-digit", minute: "2-digit" });
 
 export const sum = (list, key) => list.reduce((s, v) => s + v[key], 0);
 
@@ -51,8 +52,9 @@ export function moneyVisits(gymId, statusOf) {
 // «, из них неявки: 1, поздние отмены: 1»
 export function extraText(list) {
   const n = (s) => list.filter((v) => v.status === s).length;
-  const parts = [n("no_show") && `неявки: ${n("no_show")}`, n("late_cancel") && `поздние отмены: ${n("late_cancel")}`].filter(Boolean);
-  return parts.length ? `, из них ${parts.join(", ")}` : "";
+  const parts = [n("no_show") && t("admin.extra.noShows", { n: n("no_show") }),
+    n("late_cancel") && t("admin.extra.lateCancels", { n: n("late_cancel") })].filter(Boolean);
+  return parts.length ? t("admin.extra.ofWhich", { list: parts.join(", ") }) : "";
 }
 
 // ---------- Выплаты: раз в неделю по отчёту ----------
@@ -74,7 +76,7 @@ export function payoutWeek(gymId, today, statusOf) {
     .map(({ b, status }) => {
       const kept = keptPrice(b.price, status, b.refund);
       return {
-        code: b.code, date: b.date, hour: b.hour, price: b.price, kept, key: status, status: STATUS[status][0],
+        code: b.code, date: b.date, hour: b.hour, price: b.price, kept, key: status,
         share: gymShare(kept), fee: kept - gymShare(kept), synthetic: Boolean(b.is_synthetic),
       };
     });
@@ -82,11 +84,13 @@ export function payoutWeek(gymId, today, statusOf) {
   return { from, to, rows, price: total("price"), kept: total("kept"), share: total("share"), fee: total("fee") };
 }
 
-// Отчёт в CSV: разделитель «;» и BOM в начале — так Excel с русскими настройками откроет файл без кракозябр
+// Отчёт в CSV: разделитель «;» и BOM в начале — так Excel с русскими настройками откроет файл без кракозябр.
+// Формат выгрузки — как у сервера (services.payout_csv): колонки и статусы по-русски на любом языке сайта.
+const CSV_STATUS = { arrived: "пришёл", no_show: "не пришёл", late_cancel: "поздняя отмена" };
 export function downloadCsv(w, gymId) {
   const lines = [
     ["код", "дата", "час", "цена брони", "статус", "в расчёт", "залу", "комиссия"],
-    ...w.rows.map((r) => [r.code, r.date, hh(r.hour), r.price, r.status, r.kept, r.share, r.fee]),
+    ...w.rows.map((r) => [r.code, r.date, hh(r.hour), r.price, CSV_STATUS[r.key], r.kept, r.share, r.fee]),
     ["итого", "", "", w.price, "", w.kept, w.share, w.fee],
   ];
   const csv = "﻿" + lines.map((line) => line.join(";")).join("\r\n");
@@ -99,10 +103,10 @@ export function downloadCsv(w, gymId) {
 
 // ---------- Цены и места ----------
 
-// Текст ошибки или null, если настройки правильные
+// Текст ошибки (на языке сайта) или null, если настройки правильные
 export function validateSettings(s) {
-  if (!(s.price_min > 0)) return "Минимальная цена должна быть больше 0.";
-  if (!(s.price_max >= s.price_min)) return "Максимальная цена не может быть меньше минимальной.";
-  if (!Number.isInteger(s.max_our_per_hour) || s.max_our_per_hour < 0) return "Мест в час — целое число, 0 или больше.";
+  if (!(s.price_min > 0)) return t("admin.settings.errMin");
+  if (!(s.price_max >= s.price_min)) return t("admin.settings.errMax");
+  if (!Number.isInteger(s.max_our_per_hour) || s.max_our_per_hour < 0) return t("admin.settings.errQuota");
   return null;
 }

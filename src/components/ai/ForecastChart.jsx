@@ -6,17 +6,18 @@ import { Chart } from "react-chartjs-2";
 import { applyChartTheme } from "../../lib/chartTheme.js";
 import { COLORS } from "../../lib/format.js";
 import { useTheme } from "../../hooks/useTheme.js";
+import { t } from "../../i18n/index.js";
 
 export default function ForecastChart({ id, timestamps, pred, actual, baselineWeek, dayHour, y }) {
   const theme = useTheme();
   applyChartTheme(); // цвета темы — до того, как график создан
 
   const data = {
-    labels: timestamps.map((s) => `${s.slice(8, 10)}.${s.slice(5, 7)} ${s.slice(11, 13)}ч`),
+    labels: timestamps.map((s) => t("ai.chart.hourLabel", { date: `${s.slice(8, 10)}.${s.slice(5, 7)}`, h: s.slice(11, 13) })),
     datasets: [
-      { label: "Прогноз AI", data: pred, borderColor: COLORS.accent, pointRadius: 0, borderWidth: 2.5, order: 0 },
-      { label: "Было на самом деле", data: actual, borderColor: COLORS.text, pointRadius: 0, borderWidth: 1.5, order: 1 },
-      ...(baselineWeek ? [{ label: "Неделю назад", data: baselineWeek, borderColor: COLORS.muted, pointRadius: 0, borderWidth: 1.2,
+      { label: t("ai.chart.pred"), data: pred, borderColor: COLORS.accent, pointRadius: 0, borderWidth: 2.5, order: 0 },
+      { label: t("ai.chart.actual"), data: actual, borderColor: COLORS.text, pointRadius: 0, borderWidth: 1.5, order: 1 },
+      ...(baselineWeek ? [{ label: t("ai.chart.weekAgo"), data: baselineWeek, borderColor: COLORS.muted, pointRadius: 0, borderWidth: 1.2,
         borderDash: [5, 4], order: 2 }] : []),
     ],
   };
@@ -41,9 +42,9 @@ export default function ForecastChart({ id, timestamps, pred, actual, baselineWe
       {/* key={theme}: тема сменилась — график создаётся заново с новыми цветами */}
       <div className="chart-box tall"><Chart key={theme} id={id} type="line" data={data} options={options} /></div>
       <div className="legend">
-        <span><i className="sw-accent" />прогноз AI</span>
-        <span><i className="sw-text" />было на самом деле</span>
-        {baselineWeek && <span><i className="sw-muted" />«неделю назад» (пунктир)</span>}
+        <span><i className="sw-accent" />{t("ai.chart.legendPred")}</span>
+        <span><i className="sw-text" />{t("ai.chart.legendActual")}</span>
+        {baselineWeek && <span><i className="sw-muted" />{t("ai.chart.legendWeekAgo")}</span>}
       </div>
     </>
   );

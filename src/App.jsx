@@ -10,6 +10,7 @@ import GymAdminPage from "./pages/GymAdminPage.jsx";
 import LegalPage from "./pages/LegalPage.jsx";
 import PayPage from "./pages/PayPage.jsx";
 import { useStore } from "./hooks/useStore.js";
+import { useLang } from "./i18n/index.js";
 
 // Адрес чужой роли → свой раздел
 function Only({ role, children }) {
@@ -47,10 +48,11 @@ function AppRoutes() {
 }
 
 export default function App() {
+  const lang = useLang();   // сменили язык — страницы рисуются заново (key), все тексты на новом языке
   return (
     // future — включаем поведение React Router 7 заранее (и без предупреждений в консоли)
     <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <AppRoutes />
+      <AppRoutes key={lang} />
     </HashRouter>
   );
 }

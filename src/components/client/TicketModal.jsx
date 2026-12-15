@@ -5,6 +5,8 @@ import QRCode from "qrcode";
 import Modal from "../Modal.jsx";
 import * as store from "../../lib/store.js";
 import { som, hh, shortDate } from "../../lib/format.js";
+import { districtName } from "../../lib/config.js";
+import { t } from "../../i18n/index.js";
 
 function Ticket({ page, b, onClose }) {
   const gym = page.gymById(b.gym_id);
@@ -21,23 +23,23 @@ function Ticket({ page, b, onClose }) {
   return (
     <>
       <div className="modal-head">
-        <h3>Бронь готова</h3>
-        <button className="close" data-close="ticketModal" aria-label="Закрыть" onClick={onClose}>×</button>
+        <h3>{t("client.ticket.title")}</h3>
+        <button className="close" data-close="ticketModal" aria-label={t("client.close")} onClick={onClose}>×</button>
       </div>
       <div className="qr-box" id="tQrBox" hidden={!qrOk}><canvas id="tQr" ref={canvasRef} width="220" height="220" /></div>
       <div className="code" id="tCode">{b.code}</div>
-      <div className="show">Покажите на ресепшене</div>
-      <p className="muted small" style={{ marginBottom: 12 }}>Администратор введёт код брони и нажмёт «Пришёл».</p>
+      <div className="show">{t("client.ticket.show")}</div>
+      <p className="muted small" style={{ marginBottom: 12 }}>{t("client.ticket.adminNote")}</p>
       <div className="ticket-info" id="tInfo">
-        <div><span className="muted">Зал</span><b>{gym ? `${gym.name} · ${gym.district}` : b.gym_id}</b></div>
-        <div><span className="muted">Время</span><b>{page.dayWord(b.date)} {shortDate(b.date)}, {hh(b.hour)}–{hh(b.hour + 1)}</b></div>
+        <div><span className="muted">{t("client.ticket.gym")}</span><b>{gym ? `${gym.name} · ${districtName(gym.district)}` : b.gym_id}</b></div>
+        <div><span className="muted">{t("client.ticket.time")}</span><b>{page.dayWord(b.date)} {shortDate(b.date)}, {hh(b.hour)}–{hh(b.hour + 1)}</b></div>
         <div>
-          <span className="muted">Цена</span>
-          <b>{som(b.price)} <span className="muted small">зафиксирована</span></b>
+          <span className="muted">{t("client.ticket.price")}</span>
+          <b>{som(b.price)} <span className="muted small">{t("client.ticket.fixed")}</span></b>
         </div>
       </div>
-      <p className="muted small" style={{ marginTop: 8 }}>В QR: <code id="tQrText">{qrText}</code></p>
-      <button className="btn big" data-close="ticketModal" onClick={onClose}>Готово</button>
+      <p className="muted small" style={{ marginTop: 8 }}>{t("client.ticket.inQr")} <code id="tQrText">{qrText}</code></p>
+      <button className="btn big" data-close="ticketModal" onClick={onClose}>{t("client.ticket.done")}</button>
     </>
   );
 }

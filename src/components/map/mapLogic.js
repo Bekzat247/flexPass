@@ -6,10 +6,12 @@
 // Каталог загружает loadPlaces() из lib/data.js.
 import { categoryOf } from "../../lib/config.js";
 
-export const CENTER = { lat: 42.8765, lon: 74.6038, label: "от центра Бишкека (площадь Ала-Тоо)" };
+// labelKey — ключ словаря: «от центра Бишкека (площадь Ала-Тоо)»; текст — t(labelKey) при рисовании
+export const CENTER = { lat: 42.8765, lon: 74.6038, labelKey: "map.origin.center" };
 export const TOP_N = 20;            // сколько мест в списке, пока не нажали «Показать все»
 export const MAX_ZOOM = 18;
-export const SORTS = [["near", "Ближе"], ["name", "По названию"]];
+// Сортировки: [значение, ключ словаря подписи] — «Ближе», «По названию»
+export const SORTS = [["near", "map.sort.near"], ["name", "map.sort.name"]];
 
 // Точки карты: залы FlexPass (примеры и подключённые) + места каталога.
 // Место, которое подключилось, показываем один раз — как зал (с его данными из данных сайта).

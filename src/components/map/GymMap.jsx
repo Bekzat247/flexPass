@@ -10,9 +10,11 @@ import { COLORS } from "../../lib/format.js";
 import { useTheme } from "../../hooks/useTheme.js";
 import { CENTER, MAX_ZOOM } from "./mapLogic.js";
 import MapCard from "./MapCard.jsx";
+import { t } from "../../i18n/index.js";
 
 const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';
+// Подпись подложки (HTML для Leaflet): текст ссылки — map.osmContributors
+const attribution = () => `© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t("map.osmContributors")}</a>`;
 const EXAMPLE_ICON = L.divIcon({ className: "pin-wrap", html: '<span class="pin-example"></span>', iconSize: [22, 22], iconAnchor: [11, 11] });
 
 export default function GymMap({ list, me, mapRef, markersRef, onOpenGym, onConnect }) {
@@ -22,16 +24,16 @@ export default function GymMap({ list, me, mapRef, markersRef, onOpenGym, onConn
 
   return (
     // MapContainer не передаёт role и aria-label в свой div, поэтому они на обёртке
-    <div role="region" aria-label="Карта: спортзалы, йога и пилатес Бишкека">
+    <div role="region" aria-label={t("map.aria")}>
       <MapContainer id="map" className="map" ref={mapRef}
         center={[CENTER.lat, CENTER.lon]} zoom={12} scrollWheelZoom={false} maxZoom={MAX_ZOOM}>
-        <TileLayer url={TILES} maxZoom={MAX_ZOOM} attribution={ATTRIBUTION} />
+        <TileLayer url={TILES} maxZoom={MAX_ZOOM} attribution={attribution()} />
 
         {list.map((x) => {
           const key = `${x.kind}-${x.id}`;
           const inner = (
             <>
-              <Tooltip direction="top" offset={[0, -6]}>{x.kind === "example" ? `${x.name} (пример)` : x.name}</Tooltip>
+              <Tooltip direction="top" offset={[0, -6]}>{x.kind === "example" ? t("map.exampleTooltip", { name: x.name }) : x.name}</Tooltip>
               <Popup><MapCard item={x} onOpenGym={onOpenGym} onConnect={onConnect} /></Popup>
             </>
           );
@@ -49,7 +51,7 @@ export default function GymMap({ list, me, mapRef, markersRef, onOpenGym, onConn
 
         {me && (
           <CircleMarker center={[me.lat, me.lon]} radius={7} pathOptions={{ color: COLORS.accent, weight: 3, fillOpacity: 0 }}>
-            <Tooltip>Вы здесь</Tooltip>
+            <Tooltip>{t("map.youAreHere")}</Tooltip>
           </CircleMarker>
         )}
       </MapContainer>

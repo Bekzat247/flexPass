@@ -1,4 +1,6 @@
 // Все параметры платформы в одном месте (docs/SPEC.md §3, §4, §7).
+// Подписи (классы, виды, тарифы…) переводятся в момент чтения: labels() и getters из src/i18n.
+import { labels, t } from "../i18n/index.js";
 
 // Режим сайта: сервер (FastAPI + PostgreSQL) включается сам, когда сайт открыт с бэкенда или с ?api=…
 // (см. lib/api.js), иначе — демо-режим (localStorage этого браузера).
@@ -30,21 +32,22 @@ export const NO_SHOW_REFUND = 0.5;      // не пришёл и не отмен�
 export const START_BALANCE = 1500;
 
 // Тарифы (§4): платишь pay, на баланс приходит pay × (1 + bonus)
+// name и note — на языке сайта (t() при чтении); note у пакетов — «остаток не сгорает»
+const tariff = (id, pay, bonus, classes) => ({
+  id, pay, bonus, classes,
+  get name() { return t(`tariff.${id}`); },
+  get note() { return t(id === "none" ? "tariff.noneNote" : "tariff.rollover"); },
+});
 export const TARIFFS = [
-  { id: "none", name: "Без тарифа", pay: 0, bonus: 0, classes: ["standard", "advanced", "premium"],
-    note: "Пополняете на любую сумму, ходите во все залы по текущей цене." },
-  { id: "start", name: "Старт", pay: 2500, bonus: 0.05, classes: ["standard"] },
-  { id: "active", name: "Актив", pay: 4000, bonus: 0.10, classes: ["standard", "advanced"] },
-  { id: "premium", name: "Премиум", pay: 7000, bonus: 0.15, classes: ["standard", "advanced", "premium"] },
+  tariff("none", 0, 0, ["standard", "advanced", "premium"]),
+  tariff("start", 2500, 0.05, ["standard"]),
+  tariff("active", 4000, 0.10, ["standard", "advanced"]),
+  tariff("premium", 7000, 0.15, ["standard", "advanced", "premium"]),
 ];
-export const ROLLOVER_NOTE = "Остаток не сгорает: переходит на следующий месяц (максимум на 1 месяц).";
 
-// Подписи для интерфейса
-export const CLASS_NAMES = { standard: "Стандарт", advanced: "Продвинутый", premium: "Премиум" };
-export const TYPE_NAMES = {
-  gym: "Тренажёрный", pool: "Бассейн", yoga: "Йога", boxing: "Бокс",
-  dance: "Танцы", pilates: "Пилатес", gym_pool: "Тренажёрный + бассейн",
-};
+// Подписи для интерфейса (ru.json / ky.json / en.json)
+export const CLASS_NAMES = labels("class", ["standard", "advanced", "premium"]);
+export const TYPE_NAMES = labels("type", ["gym", "pool", "yoga", "boxing", "dance", "pilates", "gym_pool"]);
 // Категория каталога по виду зала (как CATEGORIES в backend/app/gym_owner.py): фитнес, йога, пилатес.
 // Фильтры «Залов», карты и интересы профиля — по категории.
 export const CATEGORY_OF_TYPE = { gym: "fitness", gym_pool: "fitness", pool: "fitness", boxing: "fitness", dance: "fitness",
@@ -53,10 +56,12 @@ export const categoryOf = (gym) => gym.category || CATEGORY_OF_TYPE[gym.type] ||
 
 // Аккаунт (шаг 28): районы Бишкека и фитнес-профиль клиента — те же значения, что в backend/app/auth.py.
 // Здоровье, вес, рост не собираем.
+// Район хранится по-русски (так его знает бэкенд), на экран — districtName(d) на языке сайта.
 export const DISTRICTS = ["Центр", "Золотой квадрат", "Джал", "Асанбай", "Восток-5", "Аламедин-1", "7 мкр", "11 мкр", "Другой"];
-export const GOALS = { fit: "Быть в форме", strength: "Сила", endurance: "Выносливость", flexibility: "Гибкость", stress: "Снять стресс" };
-export const INTERESTS = { fitness: "Фитнес", yoga: "Йога", pilates: "Пилатес" };
-export const TIMES = { morning: "Утро (7–11)", day: "День (11–17)", evening: "Вечер (17–23)" };
-export const CATEGORIES = { fitness: "Фитнес", yoga: "Йога", pilates: "Пилатес" };
+export const districtName = (d) => (d && DISTRICTS.includes(d) ? t(`district.${d}`) : d || "");
+export const GOALS = labels("goal", ["fit", "strength", "endurance", "flexibility", "stress"]);
+export const INTERESTS = labels("interest", ["fitness", "yoga", "pilates"]);
+export const TIMES = labels("time", ["morning", "day", "evening"]);
+export const CATEGORIES = labels("category", ["fitness", "yoga", "pilates"]);
 export const PASSWORD_MIN = 8;
 export const MIN_AGE = 16;

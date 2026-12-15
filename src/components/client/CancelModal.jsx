@@ -8,7 +8,8 @@ import * as store from "../../lib/store.js";
 import { bishkekNow } from "../../lib/data.js";
 import { LATE_CANCEL_REFUND, NO_SHOW_REFUND } from "../../lib/config.js";
 import { som, hh } from "../../lib/format.js";
-import { pctOf, FREE_TEXT, minutesUntil, cancelTermsOf } from "./logic.js";
+import { t, tr } from "../../i18n/index.js";
+import { pctOf, freeText, minutesUntil, cancelTermsOf } from "./logic.js";
 
 // Бронь, сколько минут до её начала (по часам Бишкека прямо сейчас) и условия отмены
 function checkNow(site, code) {
@@ -26,17 +27,17 @@ function CancelBody({ page, code, onClose }) {
 
   let text, note;
   if (!terms) {
-    text = "Час брони уже начался — отменить нельзя.";
+    text = t("client.cancel.started");
     note = "";
   } else if (terms.late) {
-    text = <>До начала {left} мин — это поздняя отмена. Вернётся <b>{som(terms.refund)}</b> из {som(b.price)} ({pctOf(LATE_CANCEL_REFUND)}).</>;
-    note = `Остальные ${som(b.price - terms.refund)} получат зал и сервис: зал держал для вас место. `
+    text = tr("client.cancel.late", { min: left, refund: som(terms.refund), price: som(b.price), pct: pctOf(LATE_CANCEL_REFUND) });
+    note = `${t("client.cancel.rest", { sum: som(b.price - terms.refund) })} `
       + (NO_SHOW_REFUND >= LATE_CANCEL_REFUND
-        ? `При неявке вернётся столько же (${pctOf(NO_SHOW_REFUND)}), но отмена освобождает место для других.`
-        : `Отменить всё равно выгоднее, чем не прийти: при неявке вернётся ${pctOf(NO_SHOW_REFUND)}.`);
+        ? t("client.cancel.noShowSame", { pct: pctOf(NO_SHOW_REFUND) })
+        : t("client.cancel.noShowLess", { pct: pctOf(NO_SHOW_REFUND) }));
   } else {
-    text = <>Вернётся <b>{som(terms.refund)}</b> — вся цена брони.</>;
-    note = `Бесплатно: до начала ${FREE_TEXT} или больше.`;
+    text = tr("client.cancel.full", { sum: som(terms.refund) });
+    note = t("client.cancel.freeNote", { free: freeText() });
   }
 
   async function confirm() {
@@ -59,8 +60,8 @@ function CancelBody({ page, code, onClose }) {
   return (
     <>
       <div className="modal-head">
-        <h3>Отменить бронь?</h3>
-        <button className="close" data-close="cancelModal" aria-label="Закрыть" onClick={onClose}>×</button>
+        <h3>{t("client.cancel.title")}</h3>
+        <button className="close" data-close="cancelModal" aria-label={t("client.close")} onClick={onClose}>×</button>
       </div>
       <p id="cText">
         {b && <><b className="num">{b.code}</b> · {gym ? gym.name : b.gym_id}, {page.dayWord(b.date)} {hh(b.hour)}</>}
@@ -68,8 +69,8 @@ function CancelBody({ page, code, onClose }) {
       </p>
       <p className="muted small" id="cNote" style={{ marginTop: 8 }}>{error || note}</p>
       <div className="modal-actions">
-        <button className="btn ghost" data-close="cancelModal" onClick={onClose}>Не отменять</button>
-        <button className="btn" id="cOk" disabled={!terms} onClick={confirm}>Отменить бронь</button>
+        <button className="btn ghost" data-close="cancelModal" onClick={onClose}>{t("client.cancel.keep")}</button>
+        <button className="btn" id="cOk" disabled={!terms} onClick={confirm}>{t("client.cancel.confirm")}</button>
       </div>
     </>
   );

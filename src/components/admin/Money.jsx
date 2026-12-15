@@ -2,6 +2,7 @@
 //   month — визиты для денег за месяц (moneyVisits из logic.js).
 import * as store from "../../lib/store.js";
 import { som } from "../../lib/format.js";
+import { t } from "../../i18n/index.js";
 import { COMMISSION, LATE_KEPT, sum } from "./logic.js";
 
 export default function Money({ month }) {
@@ -10,20 +11,16 @@ export default function Money({ month }) {
   const synthetic = month.filter((v) => v.is_synthetic).length;
   return (
     <section className="card" id="secMoney">
-      <h2>Деньги</h2>
+      <h2>{t("admin.money.title")}</h2>
       <div id="money">
         <>
-          <div className="money-line"><span className="muted">Клиенты заплатили за месяц</span><b>{som(paid)}</b></div>
-          <div className="money-line"><span className="muted">{`Комиссия сервиса ${COMMISSION}%`}</span><b>{som(paid - share)}</b></div>
-          <div className="money-line"><span>Вы получили за месяц</span><b className="ok">{som(share)}</b></div>
-          <p className="muted small" style={{ marginTop: 12 }}>
-            Комиссию видит только зал, клиент видит итоговую цену. Цена визита фиксируется в момент брони.
-            Неявка («не пришёл»): клиенту возвращается половина цены, вторая половина делится как за визит — место было занято под клиента.
-            {` Поздняя отмена — в расчёт идёт удержанная часть цены брони (${LATE_KEPT}).`}
-          </p>
+          <div className="money-line"><span className="muted">{t("admin.money.paid")}</span><b>{som(paid)}</b></div>
+          <div className="money-line"><span className="muted">{t("admin.money.commission", { p: COMMISSION })}</span><b>{som(paid - share)}</b></div>
+          <div className="money-line"><span>{t("admin.money.received")}</span><b className="ok">{som(share)}</b></div>
+          <p className="muted small" style={{ marginTop: 12 }}>{t("admin.money.rules", { kept: LATE_KEPT })}</p>
           {synthetic > 0 && (
             <p className="muted small" style={{ marginTop: 8 }}>
-              {`Смоделировано: ${synthetic} из ${month.length} визитов месяца — синтетическая история зала-примера (не реальные клиенты).`}
+              {t("admin.money.synthetic", { n: synthetic, total: month.length })}
             </p>
           )}
         </>

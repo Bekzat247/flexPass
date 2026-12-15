@@ -4,6 +4,7 @@ import { Chart } from "react-chartjs-2";
 import { applyChartTheme } from "../../lib/chartTheme.js";
 import { useTheme } from "../../hooks/useTheme.js";
 import { COLORS, loadLevel } from "../../lib/format.js";
+import { t } from "../../i18n/index.js";
 
 export default function HourChart({ page, slots, onPick }) {
   const theme = useTheme();
@@ -16,10 +17,10 @@ export default function HourChart({ page, slots, onPick }) {
   const data = {
     labels: slots.map((x) => String(x.hour)),
     datasets: [
-      { type: "line", label: "Цена, сом", data: slots.map((x) => x.price), yAxisID: "yPrice", order: 0,
+      { type: "line", label: t("client.chart.price"), data: slots.map((x) => x.price), yAxisID: "yPrice", order: 0,
         borderColor: COLORS.accent, borderWidth: 2.5, tension: 0.3, spanGaps: true,
         pointBackgroundColor: slots.map((x) => (past(x) ? COLORS.muted : COLORS.accent)), pointRadius: 3 },
-      { label: "Загрузка, %", data: slots.map((x) => Math.round(x.L * 100)), yAxisID: "yLoad", order: 1,
+      { label: t("client.chart.load"), data: slots.map((x) => Math.round(x.L * 100)), yAxisID: "yLoad", order: 1,
         backgroundColor: slots.map(barColor), borderRadius: 6,
         borderColor: slots.map((x) => (isNow(x) ? COLORS.text : "rgba(0,0,0,0)")), borderWidth: 2 },
     ],

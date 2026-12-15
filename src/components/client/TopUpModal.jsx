@@ -9,6 +9,7 @@ import * as store from "../../lib/store.js";
 import { CLASS_NAMES } from "../../lib/config.js";
 import { QUICK_AMOUNTS, METHODS, PACKAGES, TOP_UP_MIN, TOP_UP_MAX, bonusOf, quote } from "../../lib/payments.js";
 import { som } from "../../lib/format.js";
+import { t, tr } from "../../i18n/index.js";
 
 function TopUpBody({ start, onClose }) {
   const navigate = useNavigate();
@@ -36,14 +37,14 @@ function TopUpBody({ start, onClose }) {
   return (
     <>
       <div className="modal-head">
-        <h3>Пополнить баланс</h3>
-        <button className="close" aria-label="Закрыть" onClick={onClose}>×</button>
+        <h3>{t("pay.topUp.title")}</h3>
+        <button className="close" aria-label={t("client.close")} onClick={onClose}>×</button>
       </div>
 
-      <h4 className="form-title">Сумма</h4>
-      <label>Своя сумма (от {som(TOP_UP_MIN)} до {som(TOP_UP_MAX)})
+      <h4 className="form-title">{t("pay.topUp.amount")}</h4>
+      <label>{t("pay.topUp.custom", { min: som(TOP_UP_MIN), max: som(TOP_UP_MAX) })}
         <input id="topUpAmount" type="number" inputMode="numeric" min={TOP_UP_MIN} max={TOP_UP_MAX} step={1}
-          value={amount} placeholder="например, 1500" onChange={(e) => pickAmount(e.target.value)} />
+          value={amount} placeholder={t("pay.topUp.placeholder")} onChange={(e) => pickAmount(e.target.value)} />
       </label>
       <div className="row quick-amounts">
         {QUICK_AMOUNTS.map((a) => (
@@ -52,21 +53,21 @@ function TopUpBody({ start, onClose }) {
         ))}
       </div>
 
-      <h4 className="form-title">или пакет с бонусом</h4>
-      <div className="package-list" role="radiogroup" aria-label="Пакеты">
-        {PACKAGES.map((t) => (
-          <button key={t.id} type="button" role="radio" aria-checked={tariff === t.id} data-package={t.id}
-            className={tariff === t.id ? "package picked" : "package"} onClick={() => { setTariff(t.id); setError(""); }}>
-            <b>{t.name}</b>
-            <span>{som(t.pay)} → на баланс <b>{som(t.pay + bonusOf(t))}</b> <span className="badge green">+{Math.round(t.bonus * 100)}%</span></span>
-            <span className="muted small">Залы: {t.classes.map((c) => CLASS_NAMES[c]).join(", ")}</span>
+      <h4 className="form-title">{t("pay.topUp.orPackage")}</h4>
+      <div className="package-list" role="radiogroup" aria-label={t("pay.topUp.packages")}>
+        {PACKAGES.map((pkg) => (
+          <button key={pkg.id} type="button" role="radio" aria-checked={tariff === pkg.id} data-package={pkg.id}
+            className={tariff === pkg.id ? "package picked" : "package"} onClick={() => { setTariff(pkg.id); setError(""); }}>
+            <b>{pkg.name}</b>
+            <span>{tr("pay.topUp.packageCredit", { pay: som(pkg.pay), sum: som(pkg.pay + bonusOf(pkg)) })} <span className="badge green">+{Math.round(pkg.bonus * 100)}%</span></span>
+            <span className="muted small">{t("client.gymClasses", { list: pkg.classes.map((c) => CLASS_NAMES[c]).join(", ") })}</span>
           </button>
         ))}
       </div>
-      <p className="muted small">Пакет меняет тариф: от него зависит, в какие залы можно бронировать.</p>
+      <p className="muted small">{t("pay.topUp.packageNote")}</p>
 
-      <h4 className="form-title">Способ оплаты</h4>
-      <div className="method-list" role="radiogroup" aria-label="Способ оплаты">
+      <h4 className="form-title">{t("pay.topUp.method")}</h4>
+      <div className="method-list" role="radiogroup" aria-label={t("pay.topUp.method")}>
         {Object.entries(METHODS).map(([id, m]) => (
           <label key={id} className="check method">
             <input type="radio" name="payMethod" value={id} checked={method === id} onChange={() => setMethod(id)} />
@@ -77,17 +78,16 @@ function TopUpBody({ start, onClose }) {
 
       <div className="pay-total" aria-live="polite">
         {q.error ? <span className="warn">{q.error}</span> : (
-          <>К оплате <b>{som(q.amount)}</b> · на баланс <b>{som(q.credit)}</b>{q.bonus > 0 && <> (бонус {som(q.bonus)})</>}</>
+          <>{tr("pay.topUp.total", { amount: som(q.amount), credit: som(q.credit) })}{q.bonus > 0 && <> {t("pay.topUp.bonus", { sum: som(q.bonus) })}</>}</>
         )}
       </div>
       <p className="muted small">
-        Данные карты вводят только на странице банка — FlexPass их не видит и не хранит.
-        Сейчас тестовый режим: банк ещё не подключён, деньги не списываются.
+        {t("pay.cardOnlyBank")} {t("pay.testNow")}
       </p>
       {error && !q.error && <p className="warn small">{error}</p>}
       <div className="modal-actions">
-        <button className="btn ghost" onClick={onClose}>Отмена</button>
-        <button className="btn" id="goPay" disabled={busy || Boolean(q.error)} onClick={go}>Перейти к оплате</button>
+        <button className="btn ghost" onClick={onClose}>{t("pay.cancel")}</button>
+        <button className="btn" id="goPay" disabled={busy || Boolean(q.error)} onClick={go}>{t("pay.goToPayment")}</button>
       </div>
     </>
   );

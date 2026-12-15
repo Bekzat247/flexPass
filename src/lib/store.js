@@ -9,6 +9,7 @@
 import { START_BALANCE } from "./config.js";
 import { gymShare, cancelTerms, noShowRefund } from "./pricing.js";
 import { quote, settle } from "./payments.js";
+import { lang, t } from "../i18n/index.js";
 import { IS_SERVER, API_BASE, api } from "./api.js";
 import { bishkekNow } from "./clock.js";
 
@@ -79,7 +80,7 @@ async function refreshServer() {
       payments: pays ? pays.payments : [], gymList: gym ? gym.bookings : null, preview: gym ? gym.preview : true,
       syncedAt: new Date(), error: null };
   } catch (err) {
-    srv.error = `Нет связи с сервером FlexPass: ${err.message}`;
+    srv.error = err.message;   // DemoBanner покажет «Нет связи с сервером FlexPass: …» на языке сайта
   }
   notify();
 }
@@ -141,8 +142,8 @@ export function user() {
   const u = read(KEYS.user, null);
   if (!u) return null;
   return u.role === "gym"
-    ? { role: "gym", name: "Демо-зал", first_name: "Демо-зал", is_demo: true }
-    : { role: "client", name: "Демо-клиент", first_name: "Демо-клиент", is_demo: true,
+    ? { role: "gym", name: t("demoUser.gym"), first_name: t("demoUser.gym"), is_demo: true }
+    : { role: "client", name: t("demoUser.client"), first_name: t("demoUser.client"), is_demo: true,
       profile: { interests: ["fitness", "yoga"], times: ["day"], district: null } };
 }
 export const role = () => user()?.role || null;
@@ -190,7 +191,8 @@ export async function signOut() {
 }
 
 // Код подтверждения: purpose — "signup" (регистрация) или "reset" («Забыли пароль?»)
-export const requestCode = (purpose, login) => api("/api/auth/code", { method: "POST", body: { purpose, login } });
+// lang — письмо с кодом придёт на языке сайта
+export const requestCode = (purpose, login) => api("/api/auth/code", { method: "POST", body: { purpose, login, lang: lang() } });
 export const verifyCode = (purpose, login, code) => api("/api/auth/verify", { method: "POST", body: { purpose, login, code } });
 export async function register(body) {
   return startSession(await api("/api/auth/register", { method: "POST", body }));
@@ -360,7 +362,7 @@ export async function createPayment({ amount, tariff, method }) {
 export async function getPayment(id) {
   if (IS_SERVER) return api(`/api/payments/${encodeURIComponent(id)}`, { token: token() });
   const p = payments().find((x) => x.id === id);
-  if (!p) throw Object.assign(new Error("Такого платежа нет."), { status: 404 });
+  if (!p) throw Object.assign(new Error(t("payRule.notFound")), { status: 404 });
   return p;
 }
 
@@ -369,7 +371,7 @@ export async function finishTestPayment(id, result) {
   if (IS_SERVER) return act(`/api/payments/${encodeURIComponent(id)}/test-confirm`, { method: "POST", body: { result } });
   const list = read(KEYS.payments, []);
   const i = list.findIndex((x) => x.id === id);
-  if (i < 0) throw new Error("Такого платежа нет.");
+  if (i < 0) throw new Error(t("payRule.notFound"));
   const { payment, credit } = settle(list[i], result);
   list[i] = payment;
   save(KEYS.payments, list);
@@ -387,7 +389,7 @@ export async function chooseTariff(id) {
     await act("/api/me/tariff", { method: "POST", body: { tariff: id } });
     return;
   }
-  if (id !== "none") throw new Error("Пакет подключается оплатой.");
+  if (id !== "none") throw new Error(t("payRule.packageByPay"));
   save(KEYS.tariff, id);
   notify();
 }

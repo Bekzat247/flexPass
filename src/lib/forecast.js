@@ -2,6 +2,7 @@
 // Первые 7 дней — прогноз модели AI (forecast.json или база), дальше — оценка «типичная неделя»
 // (public/data/month_estimate.json): она менее точная, и это видно на экране.
 import { HOURS, PRICING } from "./config.js";
+import { t } from "../i18n/index.js";
 
 const DAY_MS = 24 * 3600 * 1000;
 const iso = (d) => d.toISOString().slice(0, 10);
@@ -9,8 +10,17 @@ export const addDays = (day, n) => iso(new Date(Date.parse(`${day}T00:00:00Z`) +
 // День недели: 0 — понедельник … 6 — воскресенье (как в month_estimate.json)
 export const weekdayIndex = (day) => (new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7;
 
-export const WEEKDAY_FULL = ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"];
-export const WEEKDAY_SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+// Названия дней (0 — понедельник) на языке сайта: ведут себя как массив (WEEKDAY_SHORT[i], .map), текст — при чтении
+const MON_FIRST = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const dayNames = (kind) => new Proxy([], {
+  get(_, k) {
+    const list = MON_FIRST.map((d) => t(`day.${kind}.${d}`));
+    const v = list[k];
+    return typeof v === "function" ? v.bind(list) : v;
+  },
+});
+export const WEEKDAY_FULL = dayNames("full");
+export const WEEKDAY_SHORT = dayNames("short");
 
 const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
