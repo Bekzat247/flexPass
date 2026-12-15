@@ -1,5 +1,5 @@
-// Страница «Клиент», устроена как мобильный банк. Вкладки «Залы» (/), «Визиты» (/visits), «Профиль» (/profile)
-// и экран «Статистика» (/stats) — это одна страница, view говорит, какие блоки показать. «Карта» — страница /map.
+// Страница «Клиент», устроена как мобильный банк. Вкладки «Залы» (/), «Визиты» (/visits), «Профиль» (/profile) —
+// это одна страница, view говорит, какие блоки показать. «Карта» — страница /map.
 // Перерисовка: раз в 30 секунд (время идёт: «N мин назад», текущий час) и при любом изменении броней,
 // баланса, «сейчас в зале» — в том числе из вкладки «Зал».
 import { useEffect, useState } from "react";
@@ -10,7 +10,7 @@ import Advice from "../components/client/Advice.jsx";
 import Filters from "../components/client/Filters.jsx";
 import GymList from "../components/client/GymList.jsx";
 import Visits from "../components/client/Visits.jsx";
-import Stats from "../components/client/Stats.jsx";
+import FreeWindows from "../components/client/FreeWindows.jsx";
 import Tariffs from "../components/client/Tariffs.jsx";
 import HowToEnter from "../components/client/HowToEnter.jsx";
 import GymModal from "../components/client/GymModal.jsx";
@@ -21,7 +21,7 @@ import { clientLogic } from "../components/client/logic.js";
 import { useLoad } from "../hooks/useSiteData.js";
 import { useClock } from "../hooks/useClock.js";
 import { useStore } from "../hooks/useStore.js";
-import { loadSiteData } from "../lib/data.js";
+import { loadSiteData, loadAiData } from "../lib/data.js";
 import { HOURS } from "../lib/config.js";
 
 const START_FILTERS = { district: "", class: "", type: "", sort: "cheap" };
@@ -29,6 +29,7 @@ const START_FILTERS = { district: "", class: "", type: "", sort: "cheap" };
 export default function ClientPage({ view }) {
   const store = useStore();   // перерисовать страницу, когда меняются брони, баланс, «сейчас в зале», вход
   const { data: site, error } = useLoad(store.siteKey(), loadSiteData); // после входа — список залов заново
+  const ai = useLoad("ai", loadAiData).data; // оценка на месяц и точность — для графика в окне зала (может быть null)
   const clock = useClock();   // дата, час и минута в Бишкеке, обновляются раз в 30 секунд
   const [filters, setFilters] = useState(START_FILTERS);
   const [gymTarget, setGymTarget] = useState(null);   // окно зала: { gymId, day, hour } или null
@@ -61,16 +62,16 @@ export default function ClientPage({ view }) {
             <Advice page={page} filters={filters} onOpen={openGym} />
             <Filters gyms={site.gyms} filters={filters} onChange={setFilters} />
             <GymList page={page} filters={filters} onOpen={openGym} />
+            <FreeWindows page={page} onOpen={openGym} />
           </>
         )}
         {shown("visits") && <Visits page={page} onQr={setTicket} onCancel={setCancelCode} />}
-        {shown("stats") && <Stats page={page} onOpen={openGym} />}
         {shown("profile") && <Tariffs page={page} />}
         {shown("profile") && <AccountCard />}
         {shown("profile") && <HowToEnter />}
       </main>
 
-      <GymModal page={page} target={gymTarget} onClose={() => setGymTarget(null)}
+      <GymModal page={page} ai={ai} target={gymTarget} onClose={() => setGymTarget(null)}
         onBooked={(booking) => { setGymTarget(null); setTicket(booking); }} />
       <TicketModal page={page} booking={ticket} onClose={() => setTicket(null)} />
       <CancelModal page={page} code={cancelCode} onClose={() => setCancelCode(null)} />

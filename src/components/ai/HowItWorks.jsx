@@ -9,7 +9,7 @@ const STEPS = [
 export default function HowItWorks() {
   return (
     <section className="section">
-      <h2>Как это работает</h2>
+      <h3>Как прогноз превращается в цену</h3>
       <div className="steps" style={{ marginTop: 16 }}>
         {STEPS.map(([title, text], i) => (
           <div key={title} className="card step-card">

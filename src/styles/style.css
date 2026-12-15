@@ -206,7 +206,7 @@ body.has-tabs { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 .balance { font-size: 40px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .wallet-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 /* Ряд круглых быстрых кнопок */
-.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-content: center; }
+.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-content: center; }
 .quick-btn {
   display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 44px; padding: 0;
   background: none; border: none; color: var(--text); font: inherit; font-size: 13px; font-weight: 600;
@@ -572,3 +572,38 @@ fieldset.plain:disabled { opacity: 0.75; }
   .role-cards { grid-template-columns: 1fr 1fr; }
   .membership-row { grid-template-columns: 2fr 1fr 2fr auto; align-items: end; }
 }
+
+/* ---------- Шаг 29: «Прогноз AI» простыми словами ---------- */
+.accent-text { color: var(--accent-text); }
+.big-claim { font-size: 22px; line-height: 1.3; margin: 8px 0; }
+.big-claim b { color: var(--accent-text); font-size: 28px; }
+.example { margin-top: 12px; padding: 12px 14px; border-radius: var(--r-btn); background: var(--surface-2); font-size: 14px; }
+.wdh .section-head { align-items: center; }
+.wdh h3 { margin: 0; }
+.tabs.compact { margin-bottom: 0; }
+.tabs.compact .pill { flex: 0 0 auto; min-height: 36px; }
+.wdh-day { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 8px; }
+.wdh-day h4 { margin: 0; }
+.est-note { padding: 10px 12px; border-radius: var(--r-btn); background: var(--surface-2); }
+/* Календарь «Месяц»: 7 колонок с понедельника, цвет клетки — средняя загрузка дня */
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+.cal-head { font-size: 12px; color: var(--muted); text-align: center; }
+.cal-day { border: 2px solid transparent; border-radius: 10px; min-height: 48px; padding: 4px 2px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #101410;
+  font: inherit; font-size: 11px; line-height: 1.1; }
+.cal-day b { font-size: 14px; }
+.cal-day.green { background: var(--load-low); }
+.cal-day.yellow { background: var(--load-mid); }
+.cal-day.red { background: var(--load-high); }
+.cal-day.est { opacity: 0.55; }
+.cal-day.today { border-color: var(--accent-edge, var(--text)); }
+.cal-day.sel { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg) inset; }
+.empty-days { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.empty-days li { display: flex; gap: 12px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.empty-days li b { min-width: 72px; }
+.best-time { margin: 8px 0 0; }
+.modal-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.fold-body { display: grid; gap: 12px; margin-top: 8px; }
+.fold-body h3 { margin: 8px 0 0; }
+.fold-body > .card, .fold-body > section { margin: 0; }
+details.card > summary h2 { margin: 0; font-size: 20px; }

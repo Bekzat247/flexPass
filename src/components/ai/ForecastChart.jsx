@@ -1,6 +1,6 @@
-// Линейный график по часам: прогноз модели, факт и простой метод «неделю назад» (пунктир),
-// под ним — подпись цветов. Нужен на графике теста (наши залы) и в проверке на открытых данных.
-//   id — id холста; timestamps — «2026-12-08 07:00»…; pred, actual, baselineWeek — значения по часам;
+// Линейный график по часам: прогноз AI, факт и (необязательно) простой метод «неделю назад» (пунктир),
+// под ним — подпись цветов. Нужен в «Проверка: прогноз и факт» и в проверке на открытых данных.
+//   id — id холста; timestamps — «2026-12-08 07:00»…; pred, actual, baselineWeek (может не быть) — значения по часам;
 //   dayHour — у какого часа подписать день на оси X («07» или «12»); y — настройки оси Y
 import { Chart } from "react-chartjs-2";
 import { applyChartTheme } from "../../lib/chartTheme.js";
@@ -14,9 +14,10 @@ export default function ForecastChart({ id, timestamps, pred, actual, baselineWe
   const data = {
     labels: timestamps.map((s) => `${s.slice(8, 10)}.${s.slice(5, 7)} ${s.slice(11, 13)}ч`),
     datasets: [
-      { label: "Модель", data: pred, borderColor: COLORS.accent, pointRadius: 0, borderWidth: 2.5, order: 0 },
-      { label: "Факт", data: actual, borderColor: COLORS.text, pointRadius: 0, borderWidth: 1.5, order: 1 },
-      { label: "Неделю назад", data: baselineWeek, borderColor: COLORS.muted, pointRadius: 0, borderWidth: 1.2, borderDash: [5, 4], order: 2 },
+      { label: "Прогноз AI", data: pred, borderColor: COLORS.accent, pointRadius: 0, borderWidth: 2.5, order: 0 },
+      { label: "Было на самом деле", data: actual, borderColor: COLORS.text, pointRadius: 0, borderWidth: 1.5, order: 1 },
+      ...(baselineWeek ? [{ label: "Неделю назад", data: baselineWeek, borderColor: COLORS.muted, pointRadius: 0, borderWidth: 1.2,
+        borderDash: [5, 4], order: 2 }] : []),
     ],
   };
   // Подпись дня на оси X: «08.12» у часа dayHour, у остальных часов — пусто
@@ -40,9 +41,9 @@ export default function ForecastChart({ id, timestamps, pred, actual, baselineWe
       {/* key={theme}: тема сменилась — график создаётся заново с новыми цветами */}
       <div className="chart-box tall"><Chart key={theme} id={id} type="line" data={data} options={options} /></div>
       <div className="legend">
-        <span><i className="sw-accent" />прогноз модели</span>
-        <span><i className="sw-text" />факт</span>
-        <span><i className="sw-muted" />«неделю назад» (пунктир)</span>
+        <span><i className="sw-accent" />прогноз AI</span>
+        <span><i className="sw-text" />было на самом деле</span>
+        {baselineWeek && <span><i className="sw-muted" />«неделю назад» (пунктир)</span>}
       </div>
     </>
   );

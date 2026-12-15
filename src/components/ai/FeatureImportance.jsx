@@ -25,11 +25,11 @@ export default function FeatureImportance({ importance }) {
 
   return (
     <section className="card">
-      <h2>На что смотрит модель</h2>
+      <h3>На что смотрит модель</h3>
       {/* key={theme}: тема сменилась — график создаётся заново с новыми цветами */}
       <div className="chart-box tall"><Chart key={theme} id="impChart" type="bar" data={data} options={options} /></div>
       <p className="muted small" style={{ marginTop: 8 }}>
-        Важность признаков LightGBM (доля вклада, gain). «Вчера», «неделю назад», «среднее за 4 недели» — загрузка зала в тот же час.
+        Как читать: чем длиннее полоска, тем сильнее этот признак влияет на прогноз. «Вчера», «неделю назад», «среднее за 4 недели» — загрузка зала в тот же час. (Важность признаков LightGBM, gain.)
       </p>
     </section>
   );

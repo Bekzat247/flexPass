@@ -1,0 +1,247 @@
+{
+ "source": "synthetic",
+ "note": "Синтетическая история залов-примеров: не реальные клиенты и не реальные деньги.",
+ "generated_at": "2026-12-16T04:26+06:00",
+ "gyms": {
+  "g1": [
+   {
+    "from": "2026-11-16",
+    "to": "2026-11-22",
+    "visits": 46,
+    "share": 8652,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-23",
+    "to": "2026-11-29",
+    "visits": 45,
+    "share": 8056,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-30",
+    "to": "2026-12-06",
+    "visits": 51,
+    "share": 9528,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-12-07",
+    "to": "2026-12-13",
+    "visits": 43,
+    "share": 8556,
+    "is_synthetic": true
+   }
+  ],
+  "g2": [
+   {
+    "from": "2026-11-16",
+    "to": "2026-11-22",
+    "visits": 38,
+    "share": 8160,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-23",
+    "to": "2026-11-29",
+    "visits": 43,
+    "share": 8856,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-30",
+    "to": "2026-12-06",
+    "visits": 34,
+    "share": 7316,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-12-07",
+    "to": "2026-12-13",
+    "visits": 41,
+    "share": 8604,
+    "is_synthetic": true
+   }
+  ],
+  "g3": [
+   {
+    "from": "2026-11-16",
+    "to": "2026-11-22",
+    "visits": 28,
+    "share": 8508,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-23",
+    "to": "2026-11-29",
+    "visits": 29,
+    "share": 8848,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-30",
+    "to": "2026-12-06",
+    "visits": 44,
+    "share": 13728,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-12-07",
+    "to": "2026-12-13",
+    "visits": 37,
+    "share": 11392,
+    "is_synthetic": true
+   }
+  ],
+  "g4": [
+   {
+    "from": "2026-11-16",
+    "to": "2026-11-22",
+    "visits": 39,
+    "share": 7044,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-23",
+    "to": "2026-11-29",
+    "visits": 51,
+    "share": 8972,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-30",
+    "to": "2026-12-06",
+    "visits": 41,
+    "share": 7464,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-12-07",
+    "to": "2026-12-13",
+    "visits": 41,
+    "share": 7104,
+    "is_synthetic": true
+   }
+  ],
+  "g5": [
+   {
+    "from": "2026-11-16",
+    "to": "2026-11-22",
+    "visits": 46,
+    "share": 8640,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-23",
+    "to": "2026-11-29",
+    "visits": 45,
+    "share": 8480,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-30",
+    "to": "2026-12-06",
+    "visits": 48,
+    "share": 9120,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-12-07",
+    "to": "2026-12-13",
+    "visits": 60,
+    "share": 10952,
+    "is_synthetic": true
+   }
+  ],
+  "g6": [
+   {
+    "from": "2026-11-16",
+    "to": "2026-11-22",
+    "visits": 33,
+    "share": 9440,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-23",
+    "to": "2026-11-29",
+    "visits": 45,
+    "share": 13304,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-30",
+    "to": "2026-12-06",
+    "visits": 32,
+    "share": 9020,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-12-07",
+    "to": "2026-12-13",
+    "visits": 30,
+    "share": 9380,
+    "is_synthetic": true
+   }
+  ],
+  "g7": [
+   {
+    "from": "2026-11-16",
+    "to": "2026-11-22",
+    "visits": 23,
+    "share": 11872,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-23",
+    "to": "2026-11-29",
+    "visits": 24,
+    "share": 11656,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-30",
+    "to": "2026-12-06",
+    "visits": 15,
+    "share": 7736,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-12-07",
+    "to": "2026-12-13",
+    "visits": 21,
+    "share": 10732,
+    "is_synthetic": true
+   }
+  ],
+  "g8": [
+   {
+    "from": "2026-11-16",
+    "to": "2026-11-22",
+    "visits": 13,
+    "share": 7096,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-23",
+    "to": "2026-11-29",
+    "visits": 28,
+    "share": 14040,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-11-30",
+    "to": "2026-12-06",
+    "visits": 24,
+    "share": 11912,
+    "is_synthetic": true
+   },
+   {
+    "from": "2026-12-07",
+    "to": "2026-12-13",
+    "visits": 25,
+    "share": 12544,
+    "is_synthetic": true
+   }
+  ]
+ }
+}

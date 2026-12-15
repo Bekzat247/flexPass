@@ -139,7 +139,8 @@ export function user() {
   if (!u) return null;
   return u.role === "gym"
     ? { role: "gym", name: "Демо-зал", first_name: "Демо-зал", is_demo: true }
-    : { role: "client", name: "Демо-клиент", first_name: "Демо-клиент", is_demo: true };
+    : { role: "client", name: "Демо-клиент", first_name: "Демо-клиент", is_demo: true,
+      profile: { interests: ["fitness", "yoga"], times: ["day"], district: null } };
 }
 export const role = () => user()?.role || null;
 

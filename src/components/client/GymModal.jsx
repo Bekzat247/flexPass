@@ -1,12 +1,14 @@
-// Окно зала: день (сегодня/завтра), график загрузки и цены по часам, выбор часа, правило отмены,
-// «Забронировать за N сом» и «Лучшие часы недели».
+// Окно зала: день (сегодня/завтра), график загрузки и цены по часам, лучшее время, выбор часа, правило отмены,
+// «Забронировать за N сом» и прогноз AI «Неделя → день → час» (как в кабинете зала).
 //   target — { gymId, day, hour } (день и час, с которыми окно открыли) или null — окно закрыто;
 //   onBooked(бронь) — бронь сделана: страница закрывает окно и показывает билет с QR.
 import { useEffect, useRef, useState } from "react";
 import Modal from "../Modal.jsx";
 import HourChart from "./HourChart.jsx";
-import BestWeek from "./BestWeek.jsx";
+import WeekDayHour from "../ai/WeekDayHour.jsx";
 import * as store from "../../lib/store.js";
+import { visitPrice } from "../../lib/pricing.js";
+import { bestTime, openHours } from "../../lib/forecast.js";
 import { HOURS, CLASS_NAMES, TYPE_NAMES } from "../../lib/config.js";
 import { som, pct, hh, shortDate, loadLevel } from "../../lib/format.js";
 import { REASON_TEXT, CANCEL_RULE, currentTariff } from "./logic.js";
@@ -33,7 +35,7 @@ function HourChip({ x, selected, onPick }) {
 }
 
 // Содержимое окна. Создаётся заново при каждом открытии (Modal рисует его, только пока окно открыто).
-function GymModalBody({ page, target, onClose, onBooked }) {
+function GymModalBody({ page, ai, target, onClose, onBooked }) {
   const { site } = page;
   const [day, setDay] = useState(target.day);
   const [hour, setHour] = useState(target.hour);
@@ -54,6 +56,8 @@ function GymModalBody({ page, target, onClose, onBooked }) {
   const slots = HOURS.map((h) => page.slot(gym, day, h));
   const sel = slots.find((x) => x.hour === hour && x.open); // выбранный час, если его ещё можно купить
   const visible = slots.filter((x) => x.reason !== "past");
+  // Лучшее время выбранного дня: самые свободные часы подряд (прогноз AI), только ещё не начавшиеся
+  const best = bestTime(slots.map((x) => x.L), openHours(gym, s.closed_hours), (h) => day === site.today && h <= page.clock.hour);
   const sub = `${CLASS_NAMES[gym.class]} · ${TYPE_NAMES[gym.type]} · ${s.price_min}–${s.price_max} сом · вместимость ${gym.capacity}`
     + (gym.forecast_from ? ` · прогноз AI — по похожему залу «${gym.forecast_from.name}» (синтетические данные)` : "");
 
@@ -117,6 +121,12 @@ function GymModalBody({ page, target, onClose, onBooked }) {
         <span><i className="sw-accent" />цена, сом</span>
         <span>прошедшие часы приглушены, текущий обведён</span>
       </div>
+      {best && (
+        <p className="best-time" id="mBestTime">
+          Лучшее время {day === site.today ? "сегодня" : "завтра"}: <b>{hh(best.from)}–{hh(best.to)}</b>
+          {" "}<button className="link-btn" onClick={() => pickBest(day, best.from)}>выбрать {hh(best.from)}</button>
+        </p>
+      )}
       <h4 style={{ margin: "16px 0 8px" }}>Выберите час</h4>
       <div className="hours" id="mHours">
         {visible.length
@@ -131,15 +141,18 @@ function GymModalBody({ page, target, onClose, onBooked }) {
       <button id="mBook" ref={bookRef} className="btn big" disabled={!sel || busy} onClick={book}>
         {sel ? `Забронировать за ${som(sel.price)}` : "Выберите час"}
       </button>
-      <BestWeek page={page} gym={gym} closed={s.closed_hours} onPick={pickBest} />
+      <div className="modal-section" id="mWeek">
+        <WeekDayHour site={site} estimate={ai?.estimate} metrics={ai?.metrics} gym={gym} closed={s.closed_hours} clock={page.clock}
+          priceOf={(_d, _h, L) => visitPrice(gym, L, s)} canPick={page.canBook} onPick={pickBest} />
+      </div>
     </>
   );
 }
 
-export default function GymModal({ page, target, onClose, onBooked }) {
+export default function GymModal({ page, ai, target, onClose, onBooked }) {
   return (
     <Modal open={Boolean(target)} onClose={onClose} id="gymModal">
-      <GymModalBody page={page} target={target} onClose={onClose} onBooked={onBooked} />
+      <GymModalBody page={page} ai={ai} target={target} onClose={onClose} onBooked={onBooked} />
     </Modal>
   );
 }

@@ -41,3 +41,18 @@ export async function loadSiteData() {
   await store.start(); // демо: проверка неявок по таймеру
   return { gyms: gymsFile.gyms, forecast, ...pickDays(forecast, bishkekNow().date) };
 }
+
+// «Прогноз AI»: точность модели, проверка на прошлой неделе, оценка на месяц, проверка на реальных данных.
+// Все числа — из файлов, которые считает Python (model/train.py, train_public.py, month_estimate.py).
+// Необязательный файл не загрузился — его блок не показываем (null), остальное работает.
+const optional = (name) => loadJSON(name).catch((err) => {
+  console.warn(`Нет data/${name}:`, err.message);
+  return null;
+});
+export async function loadAiData() {
+  const [metrics, testWeek, estimate, importance, pub, pubTest] = await Promise.all([
+    loadJSON("metrics.json"), loadJSON("test_week.json"), optional("month_estimate.json"),
+    optional("feature_importance.json"), optional("metrics_public.json"), optional("test_public.json"),
+  ]);
+  return { metrics, testWeek, estimate, importance, pub, pubTest };
+}

@@ -1,19 +1,18 @@
-// Страница «Зал» (кабинет): «сейчас в зале N», KPI, прогноз и факт, неделя по часам,
-// брони и «Пришёл», цены и места, деньги, выплаты. Адрес: #/gym/g3 — зал g3.
+// Страница «Зал» (кабинет) из 4 вкладок: «Брони и вход» (#/gym/g3), «Прогноз AI» (#/gym/g3/ai),
+// «Доход и выплаты» (#/gym/g3/money), «Настройки» (#/gym/g3/settings).
 // Без входа (и для клиента) — кабинет зала-примера «только просмотр»: всё видно, а вместо действий —
 // «Зарегистрируйте свой зал». Владелец зала видит и меняет только свой зал (в том числе «на проверке»).
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { HOURS, CLASS_NAMES, TYPE_NAMES } from "../lib/config.js";
-import { loadSiteData } from "../lib/data.js";
+import { loadSiteData, loadAiData } from "../lib/data.js";
 import * as store from "../lib/store.js";
 import { useLoad } from "../hooks/useSiteData.js";
 import { useStore } from "../hooks/useStore.js";
 import { useClock } from "../hooks/useClock.js";
 import Layout from "../components/Layout.jsx";
 import FatalError from "../components/FatalError.jsx";
-import Heatmap from "../components/Heatmap.jsx";
-import SideNav from "../components/admin/SideNav.jsx";
+import SideNav, { GYM_TABS } from "../components/admin/SideNav.jsx";
 import PeopleNow from "../components/admin/PeopleNow.jsx";
 import Kpis from "../components/admin/Kpis.jsx";
 import TodayChart from "../components/admin/TodayChart.jsx";
@@ -22,7 +21,12 @@ import SettingsForm from "../components/admin/SettingsForm.jsx";
 import Money from "../components/admin/Money.jsx";
 import Payouts from "../components/admin/Payouts.jsx";
 import GymProfile from "../components/admin/GymProfile.jsx";
+import RevenueForecast from "../components/admin/RevenueForecast.jsx";
 import AccountCard from "../components/auth/AccountCard.jsx";
+import Accuracy from "../components/ai/Accuracy.jsx";
+import WeekDayHour from "../components/ai/WeekDayHour.jsx";
+import ForecastCheck from "../components/ai/ForecastCheck.jsx";
+import AiDetails from "../components/ai/AiDetails.jsx";
 import { moneyVisits } from "../components/admin/logic.js";
 
 const TITLE = "FlexPass — кабинет зала"; // заголовок вкладки браузера
@@ -30,7 +34,7 @@ const TITLE = "FlexPass — кабинет зала"; // заголовок вк
 export default function GymAdminPage() {
   const store = useStore(); // вошли или вышли — кабинет меняется
   const { data: site, error } = useLoad(store.siteKey(), loadSiteData);
-  const { id } = useParams();
+  const { id, tab = "" } = useParams();
   const navigate = useNavigate();
   const own = store.role() === "gym" ? store.myGym() : null;
   // Какие залы можно открыть: владелец — только свой, остальные — залы-примеры (только просмотр)
@@ -38,9 +42,11 @@ export default function GymAdminPage() {
   const gym = gyms.find((g) => g.id === id);
 
   // «/gym» без зала, чужой или неизвестный зал — открываем свой (или первый пример), без новой записи в истории
+  const knownTab = GYM_TABS.some(([t]) => t === tab);
   useEffect(() => {
-    if (site && !gym && gyms.length) navigate(`/gym/${gyms[0].id}`, { replace: true });
-  }, [site, gym, gyms, navigate]);
+    if (site && !gym && gyms.length) navigate(`/gym/${gyms[0].id}${knownTab && tab ? `/${tab}` : ""}`, { replace: true });
+    else if (gym && !knownTab) navigate(`/gym/${gym.id}`, { replace: true });
+  }, [site, gym, gyms, navigate, tab, knownTab]);
   useEffect(() => { if (gym) store.watchGym(gym.id); }, [gym, store]);
 
   if (error) {
@@ -65,16 +71,17 @@ export default function GymAdminPage() {
     <Layout banner={{ source: site.forecast.source, isDemoDay: site.isDemoDay, today: site.today }} active="gym" title={TITLE}>
       <div className="dash">
         {/* Зал запоминается в адресе; replace — как раньше, без новой записи в истории */}
-        <SideNav gyms={gyms} gymId={gym.id} own={Boolean(own)} onSelect={(gymId) => navigate(`/gym/${gymId}`, { replace: true })} />
+        <SideNav gyms={gyms} gymId={gym.id} own={Boolean(own)} tab={tab}
+          onSelect={(gymId) => navigate(`/gym/${gymId}${tab ? `/${tab}` : ""}`, { replace: true })} />
         {/* key: другой зал — все поля и сообщения начинаются заново */}
-        <Dashboard key={gym.id} site={site} gym={gym} canManage={store.canManage(gym.id)} />
+        <Dashboard key={gym.id} site={site} gym={gym} tab={tab} canManage={store.canManage(gym.id)} />
       </div>
     </Layout>
   );
 }
 
 // Всё про один зал
-function Dashboard({ site, gym, canManage }) {
+function Dashboard({ site, gym, tab, canManage }) {
   const clock = useClock(); // раз в 30 секунд: «N мин назад», текущий час, «не пришёл»
 
   const forecastOf = (day) => site.forecast.gyms[gym.id][day];
@@ -89,6 +96,8 @@ function Dashboard({ site, gym, canManage }) {
   const month = visits.filter((v) => v.date.slice(0, 7) === clock.date.slice(0, 7));
 
   const hours = `${String(gym.open_hour ?? 7).padStart(2, "0")}:00–${String((gym.close_hour ?? 22) + 1).padStart(2, "0")}:00`;
+  // На вкладке «Брони и вход» — сразу к делу; прокрутка наверх при смене вкладки
+  useEffect(() => { window.scrollTo(0, 0); }, [tab]);
   const info = `${gym.district} · ${CLASS_NAMES[gym.class]} · ${TYPE_NAMES[gym.type]} · вместимость ${gym.capacity} · ${hours}`;
 
   return (
@@ -111,12 +120,51 @@ function Dashboard({ site, gym, canManage }) {
         </section>
       )}
 
-      <DashboardBody site={site} gym={gym} canManage={canManage} clock={clock} predNow={predNow} statusOf={statusOf}
-        settings={settings} today={today} month={month} forecastOf={forecastOf} />
-
-      {canManage && store.IS_SERVER && <GymProfile gym={gym} />}
-      {canManage && <AccountCard />}
+      {tab === "" && (
+        <>
+          <section className="kpis">
+            <PeopleNow gym={gym} clock={clock} predNow={predNow} canManage={canManage} />
+            <Kpis site={site} gym={gym} statusOf={statusOf} today={today} month={month} />
+          </section>
+          <div className="grid two">
+            <Bookings site={site} gym={gym} statusOf={statusOf} canManage={canManage} />
+            <TodayChart site={site} gym={gym} clock={clock} settings={settings} />
+          </div>
+        </>
+      )}
+      {tab === "ai" && <AiTab site={site} gym={gym} clock={clock} settings={settings} />}
+      {tab === "money" && (
+        <>
+          <RevenueForecast site={site} gym={gym} settings={settings} clock={clock} />
+          <Money month={month} />
+          <Payouts site={site} gym={gym} statusOf={statusOf} />
+        </>
+      )}
+      {tab === "settings" && (
+        <>
+          <SettingsForm gym={gym} canManage={canManage} />
+          {canManage && store.IS_SERVER && <GymProfile gym={gym} />}
+          {canManage && <AccountCard />}
+        </>
+      )}
     </main>
+  );
+}
+
+// «Прогноз AI»: точность простыми словами, неделя → день → час (и месяц), проверка «прогноз и факт», подробности
+function AiTab({ site, gym, clock, settings }) {
+  const { data: ai, error } = useLoad("ai", loadAiData);
+  if (error) return <FatalError error={error} />;
+  if (!ai) return <p className="muted">Загружаем прогноз…</p>;
+  return (
+    <>
+      <Accuracy ai={ai} gym={gym} />
+      <section className="card" id="aiWeek">
+        <WeekDayHour site={site} estimate={ai.estimate} metrics={ai.metrics} gym={gym} closed={settings.closed_hours} clock={clock} />
+      </section>
+      <ForecastCheck ai={ai} gym={gym} />
+      <AiDetails ai={ai} />
+    </>
   );
 }
 
@@ -134,38 +182,5 @@ function PreviewBanner() {
         </div>
       )}
     </section>
-  );
-}
-
-// Кабинет: владельцу — с действиями, остальным — только просмотр
-function DashboardBody({ site, gym, canManage, clock, predNow, statusOf, settings, today, month, forecastOf }) {
-  return (
-    <>
-      <section className="kpis">
-        <PeopleNow gym={gym} clock={clock} predNow={predNow} canManage={canManage} />
-        <Kpis site={site} gym={gym} statusOf={statusOf} today={today} month={month} />
-      </section>
-
-      <div className="grid two">
-        <TodayChart site={site} gym={gym} clock={clock} settings={settings} />
-        <Bookings site={site} gym={gym} statusOf={statusOf} canManage={canManage} />
-      </div>
-
-      <section className="card" id="secWeek">
-        <h2>Неделя: где пустые часы</h2>
-        <p className="muted small" style={{ marginBottom: 12 }}>
-          Прогноз AI загрузки на 7 дней, %. Зелёный — свободно, жёлтый — средне, красный — много людей, серый — час закрыт вами. Пустые часы можно отдать нашим клиентам.
-        </p>
-        <Heatmap id="heatmap" days={site.forecast.days} hours={HOURS} predsOf={(day) => forecastOf(day).load_pred}
-          closedHours={settings.closed_hours} closedText="закрыт вами" />
-      </section>
-
-      <div className="grid two">
-        <SettingsForm gym={gym} canManage={canManage} />
-        <Money month={month} />
-      </div>
-
-      <Payouts site={site} gym={gym} statusOf={statusOf} />
-    </>
   );
 }

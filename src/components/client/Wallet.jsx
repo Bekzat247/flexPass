@@ -50,7 +50,6 @@ export default function Wallet({ page }) {
         <nav className="quick" aria-label="Быстрые действия">
           <button id="topUp" className="quick-btn main" onClick={topUp}><Icon name="plus" />Пополнить</button>
           <Link className="quick-btn" to="/profile"><Icon name="layers" />Тарифы</Link>
-          <Link className="quick-btn" to="/stats"><Icon name="chart" />Статистика</Link>
           <Link className="quick-btn" to="/map"><Icon name="map" />Карта</Link>
         </nav>
       </section>

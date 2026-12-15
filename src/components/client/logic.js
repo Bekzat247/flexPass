@@ -1,5 +1,5 @@
-// Расчёты страницы «Клиент» (без разметки): один час зала, ближайшие часы, «AI советует»,
-// свободные окна, отмена брони. Почти всё зависит от данных сайта (site) и времени в Бишкеке (clock),
+// Расчёты страницы «Клиент» (без разметки): один час зала, ближайшие часы, «AI советует» (с учётом профиля),
+// свободные окна недели, отмена брони. Почти всё зависит от данных сайта (site) и времени в Бишкеке (clock),
 // поэтому функции собраны в clientLogic(site, clock) — страница создаёт его при каждой перерисовке.
 import {
   HOURS, DAY_HOURS, HINT, TARIFFS, CANCEL_FREE_MINUTES, LATE_CANCEL_REFUND, NO_SHOW_REFUND, TYPE_FILTER,
@@ -56,7 +56,10 @@ export function cancelTermsOf(b, left) {
   return cancelTerms(b.price, left);
 }
 
-const avg = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+// Фитнес-профиль → виды залов и часы (TIMES в config.js: утро 7–11, день 11–17, вечер 17–23)
+const INTEREST_TYPES = { fitness: ["gym", "gym_pool", "boxing"], yoga: ["yoga"], pilates: ["pilates"] };
+const INTEREST_WORD = { fitness: "фитнес", yoga: "йога", pilates: "пилатес" };
+const TIME_HOURS = { morning: [7, 10], day: [11, 16], evening: [17, 22] };
 
 // Часы, когда зал не работает (open_hour — первый час, close_hour — начало последнего)
 export const closedByHours = (gym) => HOURS.filter((h) => h < (gym.open_hour ?? 7) || h > (gym.close_hour ?? 22));
@@ -139,26 +142,35 @@ export function clientLogic(site, clock) {
 
   // 3 лучших варианта: у каждого зала (тариф + фильтры клиента) берём лучший час, потом 3 лучших зала.
   // Оценка = цена ÷ самая высокая цена среди вариантов + загрузка (0–1). Чем меньше, тем лучше:
-  // дешевле и меньше людей. При равной оценке — что раньше.
-  function adviceOptions(filters) {
+  // дешевле и меньше людей. Профиль клиента (шаг 28) сдвигает оценку: удобное время −0,2, свой район −0,15;
+  // интересы (фитнес, йога, пилатес) оставляют только такие залы, если они есть. При равной оценке — что раньше.
+  // У каждого варианта why — почему он подходит по профилю: ["йога", "днём", "ваш район"].
+  function adviceOptions(filters, profile = null) {
     const tariff = currentTariff();
-    const gyms = filteredGyms(filters).filter((g) => tariff.classes.includes(g.class));
+    let gyms = filteredGyms(filters).filter((g) => tariff.classes.includes(g.class));
+    const wanted = (profile?.interests || []).flatMap((i) => INTEREST_TYPES[i] || []);
+    const liked = gyms.filter((g) => wanted.includes(g.type));
+    if (liked.length) gyms = liked;
     const open = gyms.flatMap(next24h).filter((x) => x.open);
     if (!open.length) return [];
     const maxPrice = Math.max(...open.map((x) => x.price));
-    const score = (x) => x.price / maxPrice + x.L;
+    const goodTime = (x) => (profile?.times || []).some((t) => x.hour >= TIME_HOURS[t][0] && x.hour <= TIME_HOURS[t][1]);
+    const nearby = (x) => Boolean(profile?.district) && x.gym.district === profile.district;
+    const score = (x) => x.price / maxPrice + x.L - (goodTime(x) ? 0.2 : 0) - (nearby(x) ? 0.15 : 0);
     const best = new Map(); // зал → лучший час
     for (const x of open) {
       if (!best.has(x.gym.id) || score(x) < score(best.get(x.gym.id))) best.set(x.gym.id, x);
     }
-    return [...best.values()].sort((a, b) => score(a) - score(b)).slice(0, 3);
+    return [...best.values()].sort((a, b) => score(a) - score(b)).slice(0, 3).map((x) => ({
+      ...x,
+      why: [
+        liked.length && INTEREST_WORD[Object.keys(INTEREST_TYPES).find((i) => INTEREST_TYPES[i].includes(x.gym.type))],
+        goodTime(x) && "ваше время", nearby(x) && "ваш район",
+      ].filter(Boolean),
+    }));
   }
 
-  // ---------- Статистика (docs/SCALE.md, часть F): всё по прогнозу AI ----------
-
-  // Средняя загрузка всех залов: в этот день и час (i — номер часа в HOURS) и за весь день
-  const avgLoad = (day, i) => avg(site.gyms.map((g) => site.forecast.gyms[g.id][day].load_pred[i]));
-  const dayLoad = (day) => avg(HOURS.map((_, i) => avgLoad(day, i)));
+  // ---------- Свободные окна недели (вкладка «Залы») ----------
 
   // 5 самых свободных окон: окно — 2 часа подряд (как «Лучшие часы недели» у зала), оба можно купить.
   // Берём самые свободные, но не больше одного окна на зал и на день — иначе все 5 окажутся «Вс 07:00».
@@ -184,25 +196,6 @@ export function clientLogic(site, clock) {
     return picked;
   }
 
-  // ---------- Окно зала: «Лучшие часы недели» ----------
-
-  // 3 самых свободных окна зала. Окно — 2 часа подряд (например, 21:00 и 22:00);
-  // по одному окну на день, чтобы советы были про разные дни.
-  function bestWindows(gym, days, closed) {
-    const best = new Map(); // день → самое свободное окно
-    for (const day of days) {
-      const preds = site.forecast.gyms[gym.id][day].load_pred;
-      for (let i = 0; i < HOURS.length - 1; i++) {
-        const [h1, h2] = [HOURS[i], HOURS[i + 1]];
-        if (closed.includes(h1) || closed.includes(h2)) continue;
-        if (day === site.today && h1 <= clock.hour) continue; // уже прошло или идёт сейчас
-        const w = { day, hour: h1, L: (preds[i] + preds[i + 1]) / 2 };
-        if (!best.has(day) || w.L < best.get(day).L) best.set(day, w);
-      }
-    }
-    return [...best.values()].sort((a, b) => a.L - b.L).slice(0, 3);
-  }
-
   // ---------- Тарифы ----------
 
   // Средняя цена днём (11–17) по залам доступных классов — из прогноза на сегодня
@@ -220,8 +213,7 @@ export function clientLogic(site, clock) {
 
   return {
     site, clock, gymById, isOpenNow, dayWord, weekDays, canBook,
-    slot, upcomingSlots, cheaperSoon, filteredGyms, sortKey, adviceOptions,
-    avgLoad, dayLoad, freeWindows, bestWindows, avgDayPrice,
+    slot, upcomingSlots, cheaperSoon, filteredGyms, sortKey, adviceOptions, freeWindows, avgDayPrice,
     minutesUntil: (b) => minutesUntil(site, clock, b),
   };
 }

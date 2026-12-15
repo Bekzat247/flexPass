@@ -26,11 +26,11 @@ export default function PublicCheck({ p, t }) {
   return (
     <>
       <div className="section-head">
-        <h2>Проверка на реальных данных</h2><span className="source-pill real">реальные · открытые</span>
+        <h3>Проверка на реальных данных: подробно</h3><span className="source-pill real">реальные · открытые</span>
       </div>
       <p>
         <b>Это не Бишкек: открытые данные студенческого спортзала в США.</b> Проверяем, что метод работает на настоящем
-        поведении людей. Для Бишкека нужны данные залов — пилот.
+        поведении людей. Для Бишкека нужны данные подключённых залов.
       </p>
       <div className="kpis even" style={{ margin: "16px 0" }}>
         <Kpi label="Ошибка модели" value={`${num(p.mae_model_people)} чел.`} sub={`${pp(p.mae_model_pp)} от «полного зала»`} lime />
