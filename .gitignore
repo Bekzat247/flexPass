@@ -28,3 +28,6 @@ backend/.secrets/
 runtime/
 e2e-shots/
 .pytest_cache/
+
+# Настройки Claude Code на этом компьютере
+.claude/
