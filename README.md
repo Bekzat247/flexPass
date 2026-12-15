@@ -4,7 +4,7 @@
 
 HACK BISHKEK 2026 «Building a Better City» · Track 2 «Digital City & Community» · команда Vector 5 (Ala-Too International University).
 
-**Демо (live):** https://aktilek-baibachaev.github.io/flexpass-bishkek/ — открывается на телефоне и ноутбуке.  
+**Демо (live):** https://aktilek-baibachaev.github.io/flexpass-bishkek/ — открывается на телефоне и ноутбуке. Три языка: русский, кыргызский ([?lang=ky](https://aktilek-baibachaev.github.io/flexpass-bishkek/?lang=ky)), английский ([?lang=en](https://aktilek-baibachaev.github.io/flexpass-bishkek/?lang=en)) — переключатель RU · KY · EN вверху.  
 **Код:** https://github.com/aktilek-baibachaev/flexpass-bishkek
 Два раздела: **«Клиент»** (`#/`: залы с «AI советует», карта, визиты, профиль) и **«Зал»** (`#/gym/g1`: брони и вход, **«Прогноз AI»** — `#/gym/g1/ai`, доход и выплаты, настройки). Смотреть можно всё без регистрации, аккаунт нужен только для действий. Фронтенд — React 18 + Vite, бэкенд — FastAPI + PostgreSQL на компьютере команды, в интернет — через Cloudflare Tunnel ([BACKEND.md](BACKEND.md)). На GitHub Pages сайт работает и без бэкенда (демо-режим в браузере). Тема — как в системе, светлая или тёмная (переключатель вверху). Сайт рассчитан на телефон: снизу меню из 4 вкладок.
 

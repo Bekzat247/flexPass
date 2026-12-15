@@ -1,7 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://aktilek-baibachaev.github.io/flexpass-bishkek/</loc>
     <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://aktilek-baibachaev.github.io/flexpass-bishkek/"/>
+    <xhtml:link rel="alternate" hreflang="ky" href="https://aktilek-baibachaev.github.io/flexpass-bishkek/?lang=ky"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aktilek-baibachaev.github.io/flexpass-bishkek/?lang=en"/>
+  </url>
+  <url>
+    <loc>https://aktilek-baibachaev.github.io/flexpass-bishkek/?lang=ky</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://aktilek-baibachaev.github.io/flexpass-bishkek/"/>
+    <xhtml:link rel="alternate" hreflang="ky" href="https://aktilek-baibachaev.github.io/flexpass-bishkek/?lang=ky"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aktilek-baibachaev.github.io/flexpass-bishkek/?lang=en"/>
+  </url>
+  <url>
+    <loc>https://aktilek-baibachaev.github.io/flexpass-bishkek/?lang=en</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://aktilek-baibachaev.github.io/flexpass-bishkek/"/>
+    <xhtml:link rel="alternate" hreflang="ky" href="https://aktilek-baibachaev.github.io/flexpass-bishkek/?lang=ky"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aktilek-baibachaev.github.io/flexpass-bishkek/?lang=en"/>
   </url>
 </urlset>

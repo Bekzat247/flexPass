@@ -3,8 +3,8 @@
 //   tp("client.visits", 5)         → «5 визитов» / «5 visits»: формы one / few / many / other (Intl.PluralRules)
 //   tr("x", { sum: <b>…</b> })     → текст с разметкой <b>…</b> и элементами React вместо {sum}
 //   useT()                         → { t, tp, tr, lang } в компоненте; при смене языка страница рисуется заново
-// Тексты: ru.json, ky.json, en.json — одинаковые ключи (проверяет i18n.test.js). Выбор языка — localStorage fp_lang,
-// по умолчанию — язык браузера (ky → KY, en → EN, иначе RU). t() зовём только при рисовании, не при импорте модуля.
+// Тексты: ru.json, ky.json, en.json — одинаковые ключи (проверяет i18n.test.js). Язык: ?lang=ky в ссылке (для поиска
+// и чтобы поделиться), иначе выбор в localStorage fp_lang, иначе язык браузера (ky → KY, en → EN, иначе RU). t() зовём только при рисовании, не при импорте модуля.
 import { createElement, Fragment, useEffect, useState } from "react";
 import ru from "./ru.json";
 import ky from "./ky.json";
@@ -17,6 +17,11 @@ const KEY = "fp_lang";
 
 function detect() {
   if (typeof document === "undefined") return "ru";   // тесты Vitest без браузера — русский
+  const param = new URLSearchParams(location.search).get("lang");
+  try {
+    if (LANGS.includes(param)) localStorage.setItem(KEY, param);
+  } catch { /* не запомним — не страшно */ }
+  if (LANGS.includes(param)) return param;
   try {
     const saved = localStorage.getItem(KEY);
     if (LANGS.includes(saved)) return saved;
@@ -29,11 +34,18 @@ function detect() {
 
 let current = detect();
 const listeners = new Set();
-// <html lang> и описание страницы — на языке сайта (заголовок вкладки ставит Layout)
+// <html lang>, описание и канонический адрес — на языке сайта (заголовок вкладки ставит Layout).
+// У каждого языка свой адрес для поиска: …/flexpass-bishkek/, …/?lang=ky, …/?lang=en (hreflang в index.html).
 function applyHtml() {
   if (typeof document === "undefined") return;
   document.documentElement.lang = current;
   document.querySelector('meta[name="description"]')?.setAttribute("content", t("site.description"));
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical) {
+    const url = new URL(canonical.href);
+    url.search = current === "ru" ? "" : `?lang=${current}`;
+    canonical.href = url.href;
+  }
 }
 
 export const lang = () => current;
@@ -41,6 +53,12 @@ export function setLang(next) {
   if (!LANGS.includes(next) || next === current) return;
   current = next;
   try { localStorage.setItem(KEY, next); } catch { /* не запомним — не страшно */ }
+  // В ссылке был ?lang= — меняем и его, иначе после обновления страницы вернётся старый язык
+  const url = typeof location === "undefined" ? null : new URL(location.href);
+  if (url?.searchParams.has("lang")) {
+    url.searchParams.set("lang", next);
+    history.replaceState(history.state, "", url.href);
+  }
   applyHtml();
   listeners.forEach((cb) => cb());
 }

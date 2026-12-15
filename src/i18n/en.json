@@ -678,7 +678,7 @@
   "why": {
    "fitness": "fitness",
    "yoga": "yoga",
-   "pilates": "pilates",
+   "pilates": "Pilates",
    "time": "your time",
    "district": "your district"
   },
@@ -717,7 +717,7 @@
     "other": "{n} more real places in Bishkek — on the map"
    },
    "all": "Real places in Bishkek — on the map",
-   "note": "Fitness, yoga and pilates from OpenStreetMap: addresses, hours, contacts. They're not on FlexPass yet — no occupancy, prices or booking."
+   "note": "Fitness, yoga and Pilates from OpenStreetMap: addresses, hours, contacts. They're not on FlexPass yet — no occupancy, prices or booking."
   },
   "filter": {
    "label": "Filters",
@@ -873,8 +873,8 @@
   }
  },
  "site": {
-  "title": "FlexPass Bishkek — gyms, yoga and pilates",
-  "description": "A catalog of gyms, yoga and pilates studios in Bishkek. Connected gyms show occupancy and prices by the hour; book and pay from one balance."
+  "title": "FlexPass Bishkek — gyms, yoga and Pilates",
+  "description": "A catalog of gyms, yoga and Pilates studios in Bishkek. Connected gyms show occupancy and prices by the hour; book and pay from one balance."
  },
  "nav": {
   "sections": "Sections",
