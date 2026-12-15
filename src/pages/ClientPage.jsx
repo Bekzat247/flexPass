@@ -3,6 +3,7 @@
 // Перерисовка: раз в 30 секунд (время идёт: «N мин назад», текущий час) и при любом изменении броней,
 // баланса, «сейчас в зале» — в том числе из вкладки «Зал».
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout.jsx";
 import FatalError from "../components/FatalError.jsx";
 import Wallet from "../components/client/Wallet.jsx";
@@ -11,6 +12,7 @@ import Filters from "../components/client/Filters.jsx";
 import GymList from "../components/client/GymList.jsx";
 import Visits from "../components/client/Visits.jsx";
 import FreeWindows from "../components/client/FreeWindows.jsx";
+import CatalogLink from "../components/client/CatalogLink.jsx";
 import Tariffs from "../components/client/Tariffs.jsx";
 import HowToEnter from "../components/client/HowToEnter.jsx";
 import GymModal from "../components/client/GymModal.jsx";
@@ -24,7 +26,10 @@ import { useStore } from "../hooks/useStore.js";
 import { loadSiteData, loadAiData } from "../lib/data.js";
 import { HOURS } from "../lib/config.js";
 
-const START_FILTERS = { district: "", class: "", type: "", sort: "cheap" };
+const START_FILTERS = { district: "", class: "", category: "", sort: "cheap" };
+
+// Окно зала без дня — сегодня, а если сегодня часов уже не осталось — завтра
+const firstDay = (site, clock) => (HOURS.some((h) => h >= clock.hour) || !site.tomorrow ? site.today : site.tomorrow);
 
 export default function ClientPage({ view }) {
   const store = useStore();   // перерисовать страницу, когда меняются брони, баланс, «сейчас в зале», вход
@@ -35,9 +40,18 @@ export default function ClientPage({ view }) {
   const [gymTarget, setGymTarget] = useState(null);   // окно зала: { gymId, day, hour } или null
   const [ticket, setTicket] = useState(null);         // билет с QR: бронь или null
   const [cancelCode, setCancelCode] = useState(null); // окно отмены: код брони или null
+  const [params, setParams] = useSearchParams();      // #/?gym=g1 — открыть окно зала (с карты)
 
   // Другая вкладка — начинаем сверху
   useEffect(() => { window.scrollTo(0, 0); }, [view]);
+
+  // Пришли с карты: открыть окно этого зала, адрес — снова просто «Залы»
+  const askedGym = params.get("gym");
+  useEffect(() => {
+    if (!askedGym || !site) return;
+    if (site.gyms.some((g) => g.id === askedGym)) setGymTarget({ gymId: askedGym, day: firstDay(site, clock), hour: null });
+    setParams({}, { replace: true });
+  }, [askedGym, site, clock, setParams]);
 
   if (error) {
     return <Layout active="client" tabs><main className="container"><FatalError error={error} /></main></Layout>;
@@ -47,10 +61,9 @@ export default function ClientPage({ view }) {
   const page = clientLogic(site, clock);
   const shown = (...views) => views.includes(view); // виден ли блок на этой вкладке
 
-  // Открыть окно зала. Без дня — сегодня, а если сегодня часов уже не осталось — завтра.
+  // Открыть окно зала
   function openGym(gymId, day = null, hour = null) {
-    const startDay = day || (HOURS.some((h) => h >= clock.hour) || !site.tomorrow ? site.today : site.tomorrow);
-    setGymTarget({ gymId, day: startDay, hour });
+    setGymTarget({ gymId, day: day || firstDay(site, clock), hour });
   }
 
   return (
@@ -63,6 +76,7 @@ export default function ClientPage({ view }) {
             <Filters gyms={site.gyms} filters={filters} onChange={setFilters} />
             <GymList page={page} filters={filters} onOpen={openGym} />
             <FreeWindows page={page} onOpen={openGym} />
+            <CatalogLink />
           </>
         )}
         {shown("visits") && <Visits page={page} onQr={setTicket} onCancel={setCancelCode} />}

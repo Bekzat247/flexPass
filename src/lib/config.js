@@ -46,11 +46,11 @@ export const TYPE_NAMES = {
   gym: "Тренажёрный", pool: "Бассейн", yoga: "Йога", boxing: "Бокс",
   dance: "Танцы", pilates: "Пилатес", gym_pool: "Тренажёрный + бассейн",
 };
-// Какие виды попадают в фильтр (зал «тренажёрный + бассейн» — в оба)
-export const TYPE_FILTER = {
-  gym: ["gym", "gym_pool"], pool: ["pool", "gym_pool"], yoga: ["yoga"],
-  boxing: ["boxing"], dance: ["dance"], pilates: ["pilates"],
-};
+// Категория каталога по виду зала (как CATEGORIES в backend/app/gym_owner.py): фитнес, йога, пилатес.
+// Фильтры «Залов», карты и интересы профиля — по категории.
+export const CATEGORY_OF_TYPE = { gym: "fitness", gym_pool: "fitness", pool: "fitness", boxing: "fitness", dance: "fitness",
+  yoga: "yoga", pilates: "pilates" };
+export const categoryOf = (gym) => gym.category || CATEGORY_OF_TYPE[gym.type] || "fitness";
 
 // Аккаунт (шаг 28): районы Бишкека и фитнес-профиль клиента — те же значения, что в backend/app/auth.py.
 // Здоровье, вес, рост не собираем.

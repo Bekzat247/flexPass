@@ -4,6 +4,7 @@ import LoadRing from "../LoadRing.jsx";
 import * as store from "../../lib/store.js";
 import { CLASS_NAMES, TYPE_NAMES } from "../../lib/config.js";
 import { som, hh, loadLevel, loadText } from "../../lib/format.js";
+import { EXAMPLE_NOTE } from "../map/MapCard.jsx";
 
 // Зал работает: загрузка и цена на текущий час
 function NowBody({ page, gym, now, nextOpen, nextText, range }) {
@@ -74,6 +75,7 @@ export default function GymCard({ page, gym, onOpen }) {
       <div className="gym-top">
         <div>
           <h3>{gym.name}</h3>
+          {gym.is_demo && <span className="badge sample">{EXAMPLE_NOTE}</span>}
           <div className="muted small">{gym.district} · {TYPE_NAMES[gym.type]} · {CLASS_NAMES[gym.class]}</div>
         </div>
         <div className="ring-box"><LoadRing L={L} /><div className="src">{src}</div></div>

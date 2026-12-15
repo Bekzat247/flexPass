@@ -1,8 +1,8 @@
 {
- "source": "OpenStreetMap (Overpass API)",
+ "source": "OpenStreetMap (Overpass API) + места со слов самих мест (places_manual.json)",
  "license": "ODbL — © OpenStreetMap contributors",
  "license_url": "https://www.openstreetmap.org/copyright",
- "note": "Реальные места: фитнес, йога, пилатес. Название, адрес, контакты и часы — как в OSM. Загрузки и цен нет: места не подключены к FlexPass. Места без названия не включены.",
+ "note": "Реальные места: фитнес, йога, пилатес. Название, адрес, контакты и часы — как в OSM или как сказало само место (source_url). Загрузки и цен нет: места не подключены к FlexPass. Места без названия не включены.",
  "fetched_at": "2026-12-16T03:29:28+06:00",
  "bbox": [
   42.79,
@@ -30,6 +30,8 @@
    "магазин_офис_клиника": 1
   },
   "duplicates": 1,
+  "osm": 48,
+  "manual": 0,
   "places": 48,
   "by_category": {
    "fitness": 46,

@@ -1,6 +1,6 @@
-// Фильтры-пилюли над списком залов: район, класс, вид и сортировка.
-// filters — { district, class, type, sort }; onChange(новые фильтры).
-import { CLASS_NAMES, TYPE_NAMES, TYPE_FILTER } from "../../lib/config.js";
+// Фильтры-пилюли над списком залов: район, класс, категория (фитнес / йога / пилатес) и сортировка.
+// filters — { district, class, category, sort }; onChange(новые фильтры).
+import { CLASS_NAMES, CATEGORIES } from "../../lib/config.js";
 
 // Ряды пилюль: [значение, подпись]; "" — «Все»
 function filterRows(gyms) {
@@ -8,7 +8,7 @@ function filterRows(gyms) {
   return [
     { key: "district", label: "Район", options: [["", "Все"], ...districts.map((d) => [d, d])] },
     { key: "class", label: "Класс", options: [["", "Все"], ...Object.entries(CLASS_NAMES)] },
-    { key: "type", label: "Вид", options: [["", "Все"], ...Object.keys(TYPE_FILTER).map((t) => [t, TYPE_NAMES[t]])] },
+    { key: "category", label: "Вид", options: [["", "Все"], ...Object.entries(CATEGORIES)] },
     { key: "sort", label: "Сначала", options: [["cheap", "Дешевле сейчас"], ["empty", "Меньше людей"]] },
   ];
 }

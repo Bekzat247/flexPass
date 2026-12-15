@@ -8,6 +8,7 @@
 const KEY = "fp_api_url";
 
 function detect() {
+  if (typeof document === "undefined") return "";   // тесты Vitest без браузера — демо-режим
   const meta = document.querySelector('meta[name="flexpass-api"]')?.getAttribute("content");
   if (meta === "same-origin") return location.origin;
   if (meta) return meta.replace(/\/+$/, "");

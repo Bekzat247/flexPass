@@ -36,7 +36,7 @@ function History({ gymId, version }) {
         </table>
       </div>
       {past.some((w) => w.is_synthetic) && (
-        <p className="muted small" style={{ marginTop: 8 }}>* Смоделировано: синтетическая история демо-зала, не реальные клиенты и не реальные деньги.</p>
+        <p className="muted small" style={{ marginTop: 8 }}>* Смоделировано: синтетическая история зала-примера, не реальные клиенты и не реальные деньги.</p>
       )}
     </>
   );
@@ -94,7 +94,7 @@ export default function Payouts({ site, gym, statusOf }) {
               <p className="muted small" style={{ marginTop: 8 }}>{`Поздняя отмена: в сумму идёт удержанная часть цены брони (${LATE_KEPT}).`}</p>
             )}
             {synthetic > 0 && (
-              <p className="muted small" style={{ marginTop: 8 }}>{`* Смоделировано: ${synthetic} из ${w.rows.length} строк — синтетическая история демо-зала.`}</p>
+              <p className="muted small" style={{ marginTop: 8 }}>{`* Смоделировано: ${synthetic} из ${w.rows.length} строк — синтетическая история зала-примера.`}</p>
             )}
           </>
         ) : (

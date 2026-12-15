@@ -607,3 +607,21 @@ fieldset.plain:disabled { opacity: 0.75; }
 .fold-body h3 { margin: 8px 0 0; }
 .fold-body > .card, .fold-body > section { margin: 0; }
 details.card > summary h2 { margin: 0; font-size: 20px; }
+
+/* Шаг 30: каталог мест и примеры */
+.badge.sample { background: rgba(245, 197, 66, 0.16); color: var(--mid-text); white-space: normal; font-weight: 700; text-align: left; }
+.gym-top .badge.sample, .modal-head .badge.sample { margin: 4px 0; }
+.pin-wrap { background: none; border: 0; }
+.pin-example { display: block; width: 16px; height: 16px; margin: 3px; transform: rotate(45deg); border-radius: 3px;
+  background: var(--load-mid); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--text); }
+.pin-example.inline { display: inline-block; width: 10px; height: 10px; margin: 0 6px 0 2px; vertical-align: middle; }
+.legend i.dot-place, .legend i.dot-gym { width: 10px; height: 10px; border-radius: 50%; background: var(--chart-accent); }
+.legend i.dot-gym { box-shadow: 0 0 0 2px var(--load-low); }
+.map-row-actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.map-card .btn { justify-self: start; }
+.no-data { color: var(--muted); border-left: 3px solid var(--border); padding-left: 8px; }
+.tiny-text { font-size: 11px; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--accent-text); font: inherit; text-decoration: underline; cursor: pointer; }
+.catalog-link { display: grid; gap: 4px; margin-top: 16px; text-decoration: none; color: inherit; }
+.catalog-link b { color: var(--accent-text); }
+.map-card code { font-size: 12px; }

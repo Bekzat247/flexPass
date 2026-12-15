@@ -2,6 +2,7 @@
 // Серверный режим: залы и прогноз модели — из базы через API (/api/site), остальное — как в демо.
 import * as store from "./store.js";
 import { bishkekNow } from "./clock.js";
+import { api } from "./api.js";
 
 export { bishkekNow };
 
@@ -55,4 +56,12 @@ export async function loadAiData() {
     optional("feature_importance.json"), optional("metrics_public.json"), optional("test_public.json"),
   ]);
   return { metrics, testWeek, estimate, importance, pub, pubTest };
+}
+
+// Каталог настоящих мест (карта, выбор места при регистрации зала): сервер — /api/places
+// (у подключённого места есть gym_id), демо — data/catalog.json. Формат один и тот же.
+export async function loadPlaces() {
+  if (store.IS_SERVER) return api("/api/places");
+  const c = await loadJSON("catalog.json");
+  return { ...c, places: c.places.map((p) => ({ ...p, gym_id: null })) };
 }

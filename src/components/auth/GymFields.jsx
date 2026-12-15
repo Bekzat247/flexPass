@@ -3,9 +3,10 @@
 //             price_min, price_max, memberships: [{ name, price, kind, amount }], legal: { org_name, inn, license_no } }
 //   onChange(новое value); withPrices / withLegal — показывать ли эти блоки.
 // Проверяет сервер (backend/app/gym_owner.py) — его текст ошибки форма показывает как есть.
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { DISTRICTS, CATEGORIES } from "../../lib/config.js";
-import { loadJSON } from "../../lib/data.js";
+import { useLoad } from "../../hooks/useSiteData.js";
+import { loadPlaces } from "../../lib/data.js";
 
 export const EMPTY_GYM = {
   place_id: null, category: "fitness", name: "", address: "", district: "", capacity: 30, open_hour: 7, close_hour: 22,
@@ -16,17 +17,15 @@ const OPEN = Array.from({ length: 16 }, (_, i) => 7 + i);   // 07…22
 const CLOSE = Array.from({ length: 16 }, (_, i) => 8 + i);  // 08…23
 const hhmm = (h) => `${String(h).padStart(2, "0")}:00`;
 
-// Поиск места в каталоге OpenStreetMap (public/data/catalog.json) по названию
+// Поиск места в каталоге (тот же, что на карте) по названию. Уже подключённые места не предлагаем.
 function PlacePicker({ value, onPick }) {
-  const [places, setPlaces] = useState(null);
+  const loaded = useLoad("places", loadPlaces);
+  const places = loaded.data ? loaded.data.places : loaded.error ? [] : null;
   const [query, setQuery] = useState("");
-  useEffect(() => {
-    loadJSON("catalog.json").then((c) => setPlaces(c.places), () => setPlaces([]));
-  }, []);
   const found = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!places || q.length < 2) return [];
-    return places.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 8);
+    return places.filter((p) => !p.gym_id && p.name.toLowerCase().includes(q)).slice(0, 8);
   }, [places, query]);
   const chosen = places?.find((p) => p.id === value);
 

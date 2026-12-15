@@ -2,7 +2,7 @@
 // свободные окна недели, отмена брони. Почти всё зависит от данных сайта (site) и времени в Бишкеке (clock),
 // поэтому функции собраны в clientLogic(site, clock) — страница создаёт его при каждой перерисовке.
 import {
-  HOURS, DAY_HOURS, HINT, TARIFFS, CANCEL_FREE_MINUTES, LATE_CANCEL_REFUND, NO_SHOW_REFUND, TYPE_FILTER,
+  HOURS, DAY_HOURS, HINT, TARIFFS, CANCEL_FREE_MINUTES, LATE_CANCEL_REFUND, NO_SHOW_REFUND, categoryOf,
 } from "../../lib/config.js";
 import { visitPrice, closeReason, isAlmostFull, currentLoad, cancelTerms, noShowRefund } from "../../lib/pricing.js";
 import * as store from "../../lib/store.js";
@@ -56,8 +56,7 @@ export function cancelTermsOf(b, left) {
   return cancelTerms(b.price, left);
 }
 
-// Фитнес-профиль → виды залов и часы (TIMES в config.js: утро 7–11, день 11–17, вечер 17–23)
-const INTEREST_TYPES = { fitness: ["gym", "gym_pool", "boxing"], yoga: ["yoga"], pilates: ["pilates"] };
+// Фитнес-профиль: интересы — категории залов (фитнес, йога, пилатес), часы — TIMES в config.js
 const INTEREST_WORD = { fitness: "фитнес", yoga: "йога", pilates: "пилатес" };
 const TIME_HOURS = { morning: [7, 10], day: [11, 16], evening: [17, 22] };
 
@@ -119,8 +118,8 @@ export function clientLogic(site, clock) {
 
   // Залы под выбранные фильтры (без учёта тарифа)
   function filteredGyms(filters) {
-    const { district: d, class: c, type: t } = filters;
-    return site.gyms.filter((g) => (!d || g.district === d) && (!c || g.class === c) && (!t || TYPE_FILTER[t].includes(g.type)));
+    const { district: d, class: c, category: t } = filters;
+    return site.gyms.filter((g) => (!d || g.district === d) && (!c || g.class === c) && (!t || categoryOf(g) === t));
   }
 
   // По чему сортировать: «Дешевле сейчас» — цена, «Меньше людей» — загрузка
@@ -148,8 +147,8 @@ export function clientLogic(site, clock) {
   function adviceOptions(filters, profile = null) {
     const tariff = currentTariff();
     let gyms = filteredGyms(filters).filter((g) => tariff.classes.includes(g.class));
-    const wanted = (profile?.interests || []).flatMap((i) => INTEREST_TYPES[i] || []);
-    const liked = gyms.filter((g) => wanted.includes(g.type));
+    const wanted = profile?.interests || [];
+    const liked = gyms.filter((g) => wanted.includes(categoryOf(g)));
     if (liked.length) gyms = liked;
     const open = gyms.flatMap(next24h).filter((x) => x.open);
     if (!open.length) return [];
@@ -164,7 +163,7 @@ export function clientLogic(site, clock) {
     return [...best.values()].sort((a, b) => score(a) - score(b)).slice(0, 3).map((x) => ({
       ...x,
       why: [
-        liked.length && INTEREST_WORD[Object.keys(INTEREST_TYPES).find((i) => INTEREST_TYPES[i].includes(x.gym.type))],
+        liked.length && INTEREST_WORD[categoryOf(x.gym)],
         goodTime(x) && "ваше время", nearby(x) && "ваш район",
       ].filter(Boolean),
     }));

@@ -23,7 +23,7 @@ export default function Money({ month }) {
           </p>
           {synthetic > 0 && (
             <p className="muted small" style={{ marginTop: 8 }}>
-              {`Смоделировано: ${synthetic} из ${month.length} визитов месяца — синтетическая история демо-зала (не реальные клиенты).`}
+              {`Смоделировано: ${synthetic} из ${month.length} визитов месяца — синтетическая история зала-примера (не реальные клиенты).`}
             </p>
           )}
         </>

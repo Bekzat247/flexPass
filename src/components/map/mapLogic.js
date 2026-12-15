@@ -1,21 +1,36 @@
 // Расчёты для страницы «Карта»: только данные, без React и без DOM.
-// Реальные спортзалы Бишкека из OpenStreetMap (model/fetch_real_gyms.py): название, вид, адрес, сайт.
-// Цифр о залах нет: они не подключены к FlexPass, загрузку и цены мы не выдумываем.
-import { loadJSON } from "../../lib/data.js";
-import { IS_SERVER, api } from "../../lib/api.js";
+// На карте три вида точек:
+//   place   — настоящее место из каталога (OpenStreetMap или со слов самого места): только факты, никаких цифр;
+//   example — зал-пример: выдуманный, его цифры смоделированы (данные — из данных сайта, как во вкладке «Залы»);
+//   gym     — подключённый зал (зарегистрировался и одобрен командой): его собственные цифры, бронь.
+// Каталог загружает loadPlaces() из lib/data.js.
+import { categoryOf } from "../../lib/config.js";
 
 export const CENTER = { lat: 42.8765, lon: 74.6038, label: "от центра Бишкека (площадь Ала-Тоо)" };
-export const TOP_N = 20;            // сколько залов в списке, пока не нажали «Показать все»
+export const TOP_N = 20;            // сколько мест в списке, пока не нажали «Показать все»
 export const MAX_ZOOM = 18;
 export const SORTS = [["near", "Ближе"], ["name", "По названию"]];
 
-// Сервер: из базы (/api/map). Демо и GitHub Pages: файл data/real_gyms.json. Формат один и тот же.
-export async function loadMapData() {
-  return IS_SERVER ? api("/api/map") : loadJSON("real_gyms.json");
+// Точки карты: залы FlexPass (примеры и подключённые) + места каталога.
+// Место, которое подключилось, показываем один раз — как зал (с его данными из данных сайта).
+export function mapItems(gyms, places) {
+  const shown = gyms.filter((g) => g.lat != null && g.lon != null && (g.status ?? "approved") === "approved");
+  const asGym = new Set(shown.map((g) => g.place_id).filter(Boolean));
+  return [
+    ...shown.map((g) => ({
+      kind: g.is_demo ? "example" : "gym", id: g.id, name: g.name, category: categoryOf(g),
+      address: g.address, district: g.district, lat: g.lat, lon: g.lon,
+    })),
+    ...places.filter((p) => !asGym.has(p.id)).map((p) => ({ ...p, kind: "place" })),
+  ];
 }
 
-// Виды залов, которые есть на карте («тренажёрный зал», «йога», …) — для фильтра
-export const kindsOf = (gyms) => [...new Set(gyms.map((g) => g.kind).filter(Boolean))].sort();
+// Сколько точек в каждой категории — для пилюль фильтра
+export function countByCategory(items) {
+  const out = {};
+  for (const x of items) out[x.category] = (out[x.category] || 0) + 1;
+  return out;
+}
 
 // Расстояние по прямой, км (только для сортировки «Ближе» — на экран не выводим)
 export function distanceKm(a, b) {
@@ -24,29 +39,37 @@ export function distanceKm(a, b) {
   return 6371 * Math.hypot(dLat, dLon);
 }
 
-// Поиск по названию и адресу, фильтр по виду
-export function filterList(gyms, { kind, query }) {
+// Поиск по названию и адресу, фильтр по категории (фитнес / йога / пилатес)
+export function filterList(items, { category, query }) {
   const q = query.trim().toLowerCase();
-  return gyms.filter((g) => (!kind || g.kind === kind)
-    && (!q || g.name.toLowerCase().includes(q) || (g.address || "").toLowerCase().includes(q)));
+  return items.filter((x) => (!category || x.category === category)
+    && (!q || x.name.toLowerCase().includes(q) || (x.address || "").toLowerCase().includes(q)));
 }
 
-// «Ближе» — от центра или от пользователя; «По названию» — по алфавиту. Залы без названия в OSM — в конце.
-export function sortList(gyms, sort, origin) {
-  const named = (g) => (g.has_name ? 0 : 1);
+// «Ближе» — от центра или от пользователя; «По названию» — по алфавиту
+export function sortList(items, sort, origin) {
   const byName = (a, b) => a.name.localeCompare(b.name, "ru");
   const byNear = (a, b) => distanceKm(origin, a) - distanceKm(origin, b);
-  return gyms.slice().sort((a, b) => named(a) - named(b) || (sort === "name" ? byName(a, b) : byNear(a, b)));
+  return items.slice().sort(sort === "name" ? byName : byNear);
 }
 
-// Ссылки «Открыть в картах»: по координатам, без запросов к чужим API
-export const googleMapsUrl = (g) => `https://www.google.com/maps/search/?api=1&query=${g.lat},${g.lon}`;
-export const osmUrl = (g) => `https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lon}#map=18/${g.lat}/${g.lon}`;
+// Ссылки «Открыть на карте» — только ссылки, без запросов к чужим API
+export const googleMapsUrl = (x) => `https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}`;
+export const osmUrl = (x) => (x.osm ? `https://www.openstreetmap.org/${x.osm}`
+  : `https://www.openstreetmap.org/?mlat=${x.lat}&mlon=${x.lon}#map=18/${x.lat}/${x.lon}`);
 
-// Сайт зала из OSM: Instagram или сайт. Без http — добавляем, иначе ссылка не откроется.
-export function websiteOf(g) {
-  if (!g.website) return null;
-  const url = /^https?:\/\//i.test(g.website) ? g.website : `https://${g.website}`;
+// Сайт и Instagram места (как в OSM): без http — добавляем, иначе ссылка не откроется
+export function linkOf(value) {
+  if (!value) return null;
+  const url = /^https?:\/\//i.test(value) ? value : `https://${value}`;
   const label = url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
   return { url, label };
 }
+export function instagramOf(value) {
+  if (!value) return null;
+  if (/^https?:\/\//i.test(value) || value.includes("instagram.com")) return linkOf(value);
+  const name = value.replace(/^@/, "");
+  return { url: `https://www.instagram.com/${name}/`, label: `@${name}` };
+}
+// Телефон для ссылки tel: — только цифры и «+»; в OSM бывает несколько через «;»
+export const phonesOf = (value) => (value ? value.split(";").map((p) => p.trim()).filter(Boolean) : []);

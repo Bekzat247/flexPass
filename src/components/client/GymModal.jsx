@@ -11,6 +11,7 @@ import { visitPrice } from "../../lib/pricing.js";
 import { bestTime, openHours } from "../../lib/forecast.js";
 import { HOURS, CLASS_NAMES, TYPE_NAMES } from "../../lib/config.js";
 import { som, pct, hh, shortDate, loadLevel } from "../../lib/format.js";
+import { EXAMPLE_NOTE } from "../map/MapCard.jsx";
 import { REASON_TEXT, CANCEL_RULE, currentTariff } from "./logic.js";
 
 // Код брони «FP-XXXX», которого ещё нет среди броней (в серверном режиме код выдаёт бэкенд)
@@ -103,6 +104,7 @@ function GymModalBody({ page, ai, target, onClose, onBooked }) {
       <div className="modal-head">
         <div>
           <h3 id="mTitle">{gym.name} · {gym.district}</h3>
+          {gym.is_demo && <span className="badge sample">{EXAMPLE_NOTE}</span>}
           <div id="mSub" className="muted small">{sub}</div>
         </div>
         <button className="close" data-close="gymModal" aria-label="Закрыть" onClick={onClose}>×</button>
