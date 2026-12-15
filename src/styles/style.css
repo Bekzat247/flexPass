@@ -625,3 +625,28 @@ details.card > summary h2 { margin: 0; font-size: 20px; }
 .catalog-link { display: grid; gap: 4px; margin-top: 16px; text-decoration: none; color: inherit; }
 .catalog-link b { color: var(--accent-text); }
 .map-card code { font-size: 12px; }
+
+/* ---------- Шаг 31: пополнение через оплату ---------- */
+.form-title { margin: 18px 0 8px; font-size: 15px; }
+.quick-amounts { gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.package-list { display: grid; gap: 8px; }
+.package {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; cursor: pointer;
+  padding: 12px 14px; min-height: 44px; font: inherit; color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-btn);
+}
+.package.picked { border: 2px solid var(--accent-edge); background: var(--accent-soft); }
+.method-list { display: grid; gap: 4px; }
+label.check.method { padding-top: 6px; }
+.pay-total { margin-top: 16px; padding: 12px; border-radius: var(--r-btn); background: var(--surface-2); }
+.pay-page { max-width: 560px; }
+.pay-test { margin: 16px 0; }
+.pay-line { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.pay-line span:last-child { text-align: right; }
+.pay-result { margin-top: 12px; font-weight: 700; }
+.receipts { display: flex; flex-direction: column; padding: 4px 16px; margin-bottom: 16px; }
+.receipt { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.receipt:last-child { border-bottom: none; }
+.receipt-status { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.receipt-status a { color: var(--accent-text); }
+@media (min-width: 700px) { .package-list { grid-template-columns: repeat(3, 1fr); } }

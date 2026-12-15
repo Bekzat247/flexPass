@@ -1,14 +1,14 @@
 // Верх вкладок «Залы» и «Профиль», как в мобильном банке: приветствие, карточка баланса и круглые быстрые кнопки.
 // Смотреть можно без входа; «Пополнить» и бронь — после входа клиента (store.withLogin откроет окно входа).
+// «Пополнить» открывает окно оплаты (onTopUp → TopUpModal на странице).
 import { Link } from "react-router-dom";
 import Icon from "../Icon.jsx";
 import * as store from "../../lib/store.js";
-import { TOP_UP } from "../../lib/config.js";
 import { som, plural } from "../../lib/format.js";
 import { currentTariff } from "./logic.js";
 
 const NOTE = "Цена визита зависит от загрузки зала: пустой зал — дешевле, час пик — дороже. Цена фиксируется в момент брони.";
-const TEST_NOTE = " Тестовый режим: «Пополнить» добавляет 1 000 сом без оплаты.";
+const TEST_NOTE = " Пополнение — через тестовую страницу оплаты: банк ещё не подключён, деньги не списываются.";
 
 // «≈ N визитов днём»: баланс делим на среднюю цену 11–17 в залах тарифа
 function visitsLeftText(page, tariff) {
@@ -16,11 +16,11 @@ function visitsLeftText(page, tariff) {
   return Number.isFinite(n) ? `≈ ${n} ${plural(n, ["визит", "визита", "визитов"])} днём` : "";
 }
 
-export default function Wallet({ page }) {
+export default function Wallet({ page, onTopUp }) {
   const u = store.user();
   const client = u?.role === "client";
   const tariff = currentTariff();
-  const topUp = () => store.withLogin("client", () => store.topUp(TOP_UP));
+  const topUp = () => store.withLogin("client", onTopUp);
   return (
     <>
       <h1 className="hello-title">{client ? `Привет, ${u.first_name}!` : "Привет!"}</h1>

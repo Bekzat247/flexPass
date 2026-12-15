@@ -14,6 +14,8 @@ import Visits from "../components/client/Visits.jsx";
 import FreeWindows from "../components/client/FreeWindows.jsx";
 import CatalogLink from "../components/client/CatalogLink.jsx";
 import Tariffs from "../components/client/Tariffs.jsx";
+import Receipts from "../components/client/Receipts.jsx";
+import TopUpModal from "../components/client/TopUpModal.jsx";
 import HowToEnter from "../components/client/HowToEnter.jsx";
 import GymModal from "../components/client/GymModal.jsx";
 import AccountCard from "../components/auth/AccountCard.jsx";
@@ -40,6 +42,7 @@ export default function ClientPage({ view }) {
   const [gymTarget, setGymTarget] = useState(null);   // окно зала: { gymId, day, hour } или null
   const [ticket, setTicket] = useState(null);         // билет с QR: бронь или null
   const [cancelCode, setCancelCode] = useState(null); // окно отмены: код брони или null
+  const [topUp, setTopUp] = useState(null);           // окно «Пополнить»: { tariff } или null
   const [params, setParams] = useSearchParams();      // #/?gym=g1 — открыть окно зала (с карты)
 
   // Другая вкладка — начинаем сверху
@@ -69,7 +72,7 @@ export default function ClientPage({ view }) {
   return (
     <Layout banner={{ source: site.forecast.source, isDemoDay: site.isDemoDay, today: site.today }} active="client" tabs>
       <main className="container">
-        {shown("gyms", "profile") && <Wallet page={page} />}
+        {shown("gyms", "profile") && <Wallet page={page} onTopUp={() => setTopUp({ tariff: null })} />}
         {shown("gyms") && (
           <>
             <Advice page={page} filters={filters} onOpen={openGym} />
@@ -80,7 +83,8 @@ export default function ClientPage({ view }) {
           </>
         )}
         {shown("visits") && <Visits page={page} onQr={setTicket} onCancel={setCancelCode} />}
-        {shown("profile") && <Tariffs page={page} />}
+        {shown("profile") && <Tariffs page={page} onBuy={(tariff) => setTopUp({ tariff })} />}
+        {shown("profile") && <Receipts />}
         {shown("profile") && <AccountCard />}
         {shown("profile") && <HowToEnter />}
       </main>
@@ -89,6 +93,7 @@ export default function ClientPage({ view }) {
         onBooked={(booking) => { setGymTarget(null); setTicket(booking); }} />
       <TicketModal page={page} booking={ticket} onClose={() => setTicket(null)} />
       <CancelModal page={page} code={cancelCode} onClose={() => setCancelCode(null)} />
+      <TopUpModal start={topUp} onClose={() => setTopUp(null)} />
     </Layout>
   );
 }

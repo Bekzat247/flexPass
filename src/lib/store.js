@@ -8,6 +8,7 @@
 // На сервере состояние читаем по таймеру и после каждого действия; чтение для страниц — синхронное.
 import { START_BALANCE } from "./config.js";
 import { gymShare, cancelTerms, noShowRefund } from "./pricing.js";
+import { quote, settle } from "./payments.js";
 import { IS_SERVER, API_BASE, api } from "./api.js";
 import { bishkekNow } from "./clock.js";
 
@@ -16,7 +17,7 @@ export { IS_SERVER, API_BASE };
 const POLL_SECONDS = 15;
 const KEYS = {
   balance: "fp_balance", tariff: "fp_tariff", bookings: "fp_bookings",
-  settings: "fp_gym_settings", people: "fp_people_now", visits: "fp_marked_visits",
+  settings: "fp_gym_settings", people: "fp_people_now", visits: "fp_marked_visits", payments: "fp_payments",
   user: "fp_demo_user",   // демо: кто «вошёл» в этом браузере — { role: "client" | "gym" }
 };
 const SESSION_KEY = "fp_session";   // сервер: токен сессии после входа (в базе — только его хэш)
@@ -69,12 +70,14 @@ async function loadMe() {
 async function refreshServer() {
   try {
     const me = await loadMe();
-    const [state, gym] = await Promise.all([
+    const [state, gym, pays] = await Promise.all([
       api("/api/state", { token: token() }),
       srv.watched ? api(`/api/admin/gyms/${srv.watched}/bookings`, { token: token() }).catch(() => null) : null,
+      me?.user?.role === "client" ? api("/api/me/payments", { token: token() }).catch(() => null) : null,
     ]);
     srv = { ...srv, settings: state.settings, live: state.people_now, slots: state.slots, me,
-      gymList: gym ? gym.bookings : null, preview: gym ? gym.preview : true, syncedAt: new Date(), error: null };
+      payments: pays ? pays.payments : [], gymList: gym ? gym.bookings : null, preview: gym ? gym.preview : true,
+      syncedAt: new Date(), error: null };
   } catch (err) {
     srv.error = `Нет связи с сервером FlexPass: ${err.message}`;
   }
@@ -333,22 +336,59 @@ export function gymSettings(gym) {
 }
 
 // ---------- Действия клиента (нужен вход клиента: страницы зовут их через withLogin) ----------
-export async function topUp(amount) {
-  if (IS_SERVER) {
-    await act("/api/me/topup", { method: "POST", body: { amount } });
-    return;
-  }
-  save(KEYS.balance, balance() + amount);
-  notify();
+// Пополнение — только через платёж: «Перейти к оплате» → страница провайдера (сейчас тестовая, #/pay/<id>)
+// → «оплачен» → баланс. Пакет (Старт, Актив, Премиум) — тоже платёж: с бонусом и сменой тарифа.
+export function payments() {
+  if (IS_SERVER) return srv.payments || [];
+  return role() === "client" ? read(KEYS.payments, []) : [];
 }
 
-export async function chooseTariff(id, credit) {
+export async function createPayment({ amount, tariff, method }) {
+  if (IS_SERVER) return act("/api/payments", { method: "POST", body: tariff ? { tariff, method } : { amount, method } });
+  const q = quote({ amount, tariff, method });
+  if (q.error) throw new Error(q.error);
+  const list = read(KEYS.payments, []);
+  const id = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const p = { id, number: `FP-${String(list.length + 1).padStart(6, "0")}`, amount: q.amount, bonus: q.bonus,
+    credit: q.credit, tariff: q.tariff, method, status: "created", provider: "test",
+    created_at: new Date().toISOString(), paid_at: null, pay_url: `#/pay/${id}` };
+  save(KEYS.payments, [p, ...list]);
+  notify();
+  return p;
+}
+
+export async function getPayment(id) {
+  if (IS_SERVER) return api(`/api/payments/${encodeURIComponent(id)}`, { token: token() });
+  const p = payments().find((x) => x.id === id);
+  if (!p) throw Object.assign(new Error("Такого платежа нет."), { status: 404 });
+  return p;
+}
+
+// Кнопки «Оплатить» / «Отмена» тестовой страницы провайдера (result: "pay" | "cancel")
+export async function finishTestPayment(id, result) {
+  if (IS_SERVER) return act(`/api/payments/${encodeURIComponent(id)}/test-confirm`, { method: "POST", body: { result } });
+  const list = read(KEYS.payments, []);
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0) throw new Error("Такого платежа нет.");
+  const { payment, credit } = settle(list[i], result);
+  list[i] = payment;
+  save(KEYS.payments, list);
+  if (credit) {
+    save(KEYS.balance, balance() + credit);
+    if (payment.tariff) save(KEYS.tariff, payment.tariff);
+  }
+  notify();
+  return payment;
+}
+
+// Без оплаты можно только вернуться на «Без тарифа»; пакет — через createPayment
+export async function chooseTariff(id) {
   if (IS_SERVER) {
     await act("/api/me/tariff", { method: "POST", body: { tariff: id } });
     return;
   }
+  if (id !== "none") throw new Error("Пакет подключается оплатой.");
   save(KEYS.tariff, id);
-  save(KEYS.balance, balance() + credit);
   notify();
 }
 

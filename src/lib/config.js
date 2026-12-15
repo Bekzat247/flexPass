@@ -28,7 +28,6 @@ export const CANCEL_FREE_MINUTES = 60;  // за 60 минут до начала 
 export const LATE_CANCEL_REFUND = 0.5;  // позже — 50% на баланс, остальное делится как за визит
 export const NO_SHOW_REFUND = 0.5;      // не пришёл и не отменил — 50% на баланс (решение команды 15.12)
 export const START_BALANCE = 1500;
-export const TOP_UP = 1000;          // «Пополнить» в демо, без оплаты
 
 // Тарифы (§4): платишь pay, на баланс приходит pay × (1 + bonus)
 export const TARIFFS = [

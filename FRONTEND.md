@@ -19,7 +19,7 @@ npm run dev
 | Команда | Что делает |
 |---|---|
 | `npm run dev` | Сайт для разработки. |
-| `npm test` | Проверки цены и правила отмены (Vitest, `src/lib/pricing.test.js`). |
+| `npm test` | Проверки Vitest: цена и правило отмены (`pricing.test.js`), прогноз (`forecast.test.js`), пополнение (`payments.test.js`), карта (`mapLogic.test.js`) и др. |
 | `npm run build` | Готовый сайт в `dist/`. |
 | `npm run preview` | Открыть собранный `dist/`, как на GitHub Pages. |
 
@@ -56,6 +56,7 @@ src/
 | `#/gym/g1/ai` | Зал → «Прогноз AI» (старый `#/ai` ведёт сюда) | `pages/GymAdminPage.jsx` (`AiTab`) |
 | `#/gym/g1/money` | Зал → «Доход и выплаты» | `pages/GymAdminPage.jsx` |
 | `#/gym/g1/settings` | Зал → «Настройки» | `pages/GymAdminPage.jsx` |
+| `#/pay/<id>` | Страница оплаты пополнения (тестовый провайдер) | `pages/PayPage.jsx` |
 | `#/privacy`, `#/terms` | Конфиденциальность, условия | `pages/LegalPage.jsx` |
 
 После входа видны только адреса своей роли: `Only` в `App.jsx` ведёт клиента с `#/gym` в «Залы», владельца с `#/` — в кабинет.
@@ -70,8 +71,9 @@ src/
 | `pricing.js` | Чистые расчёты: цена по загрузке, доля зала, почему час закрыт, загрузка «сейчас», возврат при отмене (`cancelTerms`), сколько из цены делится (`keptPrice`). Проверяется в `pricing.test.js`. |
 | `data.js` | Загрузка JSON (`loadJSON`, `loadSiteData`, `loadAiData` — метрики, прогноз и факт, оценка на месяц; `loadPlaces` — каталог настоящих мест), время в Бишкеке (`bishkekNow`), «демо-день». |
 | `forecast.js` | Графики прогноза: дни вперёд (`daysAhead`: 7 дней AI, дальше — оценка), лучшее время (`bestTime`), «угадал» (`shareWithin10`), «9 из 10» (`tenOf`). Проверяется в `forecast.test.js`. |
+| `payments.js` | Пополнение: пределы суммы, быстрые суммы, пакеты с бонусом, способы оплаты (`quote`), итог тестовой оплаты (`settle`: только из «ждёт оплаты», повтор не пополняет). Проверяется в `payments.test.js`; сервер проверяет то же сам. |
 | `revenue.js` | Деньги зала вперёд: оценка дохода по последним 4 неделям (`revenueOutlook`), пустые часы и сколько на них заработать (`emptyHours`). |
-| `store.js` | Хранилище: баланс, тариф, брони, настройки залов, «сейчас в зале». Сервер — бэкенд (`IS_SERVER`), демо — `localStorage`. Функции одни и те же: `book` (возвращает бронь с кодом), `cancel`, `checkIn`, `setPeopleNow`, `saveGymSettings`; аккаунт — `user`, `role`, `signIn`, `register`, `withLogin(роль, действие)`… |
+| `store.js` | Хранилище: баланс, тариф, брони, настройки залов, «сейчас в зале». Сервер — бэкенд (`IS_SERVER`), демо — `localStorage`. Функции одни и те же: `book` (возвращает бронь с кодом), `cancel`, `checkIn`, `setPeopleNow`, `saveGymSettings`, пополнение — `createPayment`, `getPayment`, `finishTestPayment`, `payments` (чеки); аккаунт — `user`, `role`, `signIn`, `register`, `withLogin(роль, действие)`… |
 | `api.js` | Серверный режим: адрес API (`API_BASE`, `IS_SERVER`) и `api(path, {method, body, token})` — ошибки бэкенда приходят текстом для человека. |
 | `format.js` | Форматы: `som`, `pct`, `hh`, `shortDate`, `weekday`, `plural`, уровень загрузки (`loadLevel`, `loadText`), цвета темы для графиков (`COLORS`). |
 | `chartTheme.js` | Chart.js: регистрация и цвета текущей темы (`applyChartTheme`). |

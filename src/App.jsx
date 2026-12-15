@@ -8,6 +8,7 @@ import ClientPage from "./pages/ClientPage.jsx";
 import MapPage from "./pages/MapPage.jsx";
 import GymAdminPage from "./pages/GymAdminPage.jsx";
 import LegalPage from "./pages/LegalPage.jsx";
+import PayPage from "./pages/PayPage.jsx";
 import { useStore } from "./hooks/useStore.js";
 
 // Адрес чужой роли → свой раздел
@@ -30,6 +31,8 @@ function AppRoutes() {
         <Route path="/visits" element={client(<ClientPage view="visits" />)} />
         <Route path="/profile" element={client(<ClientPage view="profile" />)} />
         <Route path="/map" element={client(<MapPage />)} />
+        {/* Страница платёжного провайдера (сейчас тестовая) */}
+        <Route path="/pay/:id" element={client(<PayPage />)} />
         <Route path="/gym" element={gym(<GymAdminPage />)} />
         <Route path="/gym/:id" element={gym(<GymAdminPage />)} />
         <Route path="/gym/:id/:tab" element={gym(<GymAdminPage />)} />
