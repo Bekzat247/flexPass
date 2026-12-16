@@ -907,7 +907,8 @@
   "server": " · bookings and balance are saved on the FlexPass server",
   "demo": " · demo: everything is stored in this browser only",
   "demoDay": " · demo day {date} (the forecast was not made for today)",
-  "noServer": "No connection to the FlexPass server: {msg}"
+  "noServer": "No connection to the FlexPass server: {msg}",
+  "serverDown": "The FlexPass server is not responding ({api}) — showing the demo"
  },
  "fatal": {
   "loadFailed": "Could not load data.",

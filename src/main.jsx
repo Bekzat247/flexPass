@@ -7,9 +7,13 @@ import "@fontsource/manrope/800.css";
 import "leaflet/dist/leaflet.css"; // до style.css: наши стили карты (кнопки, подпись, фон) должны быть главнее
 import "./styles/style.css";
 import App from "./App.jsx";
+import { checkServer } from "./lib/api.js";
 
-createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+// Сначала узнаём, отвечает ли сервер FlexPass (не дольше 3 секунд; не ответил — демо-режим), потом рисуем страницу
+checkServer().finally(() => {
+  createRoot(document.getElementById("root")).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  );
+});

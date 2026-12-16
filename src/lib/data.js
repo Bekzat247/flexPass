@@ -1,5 +1,6 @@
-// Загрузка JSON из public/data/ (их делает Python) и «сегодня» по времени Бишкека.
-// Серверный режим: залы и прогноз модели — из базы через API (/api/site), остальное — как в демо.
+// Данные сайта и «сегодня» по времени Бишкека. Серверный режим: всё через API бэкенда (/api/site, /api/places,
+// /api/model/…). Демо-режим (сервер не задан или не ответил): снимок public/data/ — его делает бэкенд
+// командой manage.py export-static (репозиторий flexpass-backend).
 import { t } from "../i18n/index.js";
 import * as store from "./store.js";
 import { bishkekNow } from "./clock.js";
@@ -8,7 +9,7 @@ import { api } from "./api.js";
 export { bishkekNow };
 
 export async function loadJSON(name) {
-  // BASE_URL — «/flexpass-bishkek/» из vite.config.js: так путь верный и в npm run dev, и на GitHub Pages
+  // BASE_URL — base из vite.config.js («/»): путь верный и в npm run dev, и в npm run preview
   const res = await fetch(`${import.meta.env.BASE_URL}data/${name}`, { cache: "no-cache" });
   if (!res.ok) throw new Error(t("fatal.loadFile", { name, status: res.status }));
   return res.json();
@@ -57,16 +58,18 @@ export async function loadSiteData() {
 }
 
 // «Прогноз AI»: точность модели, проверка на прошлой неделе, оценка на месяц, проверка на реальных данных.
-// Все числа — из файлов, которые считает Python (model/train.py, train_public.py, month_estimate.py).
+// Все числа — из файлов, которые считает Python-модель бэкенда (model/train.py, train_public.py, month_estimate.py):
+// сервер отдаёт их по /api/model/<имя>, в демо — снимок public/data/<имя>.json.
 // Необязательный файл не загрузился — его блок не показываем (null), остальное работает.
-const optional = (name) => loadJSON(name).catch((err) => {
-  console.warn(`Нет data/${name}:`, err.message);
+const modelFile = (name) => (store.IS_SERVER ? api(`/api/model/${name}`) : loadJSON(`${name}.json`));
+const optional = (name) => modelFile(name).catch((err) => {
+  console.warn(`Нет файла модели ${name}:`, err.message);
   return null;
 });
 export async function loadAiData() {
   const [metrics, testWeek, estimate, importance, pub, pubTest] = await Promise.all([
-    loadJSON("metrics.json"), loadJSON("test_week.json"), optional("month_estimate.json"),
-    optional("feature_importance.json"), optional("metrics_public.json"), optional("test_public.json"),
+    modelFile("metrics"), modelFile("test_week"), optional("month_estimate"),
+    optional("feature_importance"), optional("metrics_public"), optional("test_public"),
   ]);
   return { metrics, testWeek, estimate, importance, pub, pubTest };
 }

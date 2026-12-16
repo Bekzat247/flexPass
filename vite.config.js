@@ -1,12 +1,18 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// base — имя репозитория: сайт на GitHub Pages живёт по адресу …github.io/flexpass-bishkek/
+// Сайт FlexPass — отдельный репозиторий. Данные — через API бэкенда (репозиторий flexpass-backend):
+// адрес — VITE_API_URL в .env.local, по умолчанию http://127.0.0.1:8000 (src/lib/api.js).
+// allowedHosts: сайт можно открыть и через Cloudflare quick tunnel (…trycloudflare.com) — например, с телефона.
+const TUNNELS = [".trycloudflare.com"];
+
 export default defineConfig({
-  base: "/flexpass-bishkek/",
+  base: "/",
   plugins: [react()],
-  // Весь сайт — один файл JS (~580 КБ, ~180 КБ при передаче): для демо это нормально, не предупреждать
-  build: { chunkSizeWarningLimit: 800 },
+  server: { allowedHosts: TUNNELS },
+  preview: { allowedHosts: TUNNELS },
+  // Весь сайт — один файл JS (~880 КБ, ~280 КБ при передаче, три языка): для демо это нормально, не предупреждать
+  build: { chunkSizeWarningLimit: 1000 },
   test: {
     environment: "node", // проверяем чистые функции (src/lib/*.test.js), браузер не нужен
   },

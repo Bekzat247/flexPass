@@ -35,7 +35,7 @@ function detect() {
 let current = detect();
 const listeners = new Set();
 // <html lang>, описание и канонический адрес — на языке сайта (заголовок вкладки ставит Layout).
-// У каждого языка свой адрес для поиска: …/flexpass-bishkek/, …/?lang=ky, …/?lang=en (hreflang в index.html).
+// У каждого языка свой адрес: …/, …/?lang=ky, …/?lang=en (если в странице есть <link rel="canonical">, он тоже меняется).
 function applyHtml() {
   if (typeof document === "undefined") return;
   document.documentElement.lang = current;

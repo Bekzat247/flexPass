@@ -1,8 +1,8 @@
 {
-  "name": "flexpass-bishkek",
+  "name": "flexpass-frontend",
   "private": true,
   "version": "0.2.0",
-  "description": "FlexPass — маркетплейс спортзалов Бишкека (React-версия)",
+  "description": "FlexPass — сайт маркетплейса спортзалов Бишкека (React). Бэкенд — репозиторий flexpass-backend",
   "type": "module",
   "scripts": {
     "dev": "vite",

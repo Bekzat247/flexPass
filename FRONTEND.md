@@ -1,6 +1,6 @@
 # FlexPass — фронтенд на React (для разработчика)
 
-Сайт: React 18 + Vite, JavaScript (JSX, без TypeScript), React Router с `HashRouter`. Данные — бэкенд FastAPI + PostgreSQL (серверный режим, [BACKEND.md](BACKEND.md)) или, без него, готовые JSON в `public/data/` и `localStorage` (демо). Как устроено всё целиком (модель, бэкенд) — в [ARCHITECTURE.md](ARCHITECTURE.md).
+Сайт: React 18 + Vite, JavaScript (JSX, без TypeScript), React Router с `HashRouter`. Данные — бэкенд FastAPI + PostgreSQL: **отдельный репозиторий `flexpass-backend`** (его `BACKEND.md`), сайт ходит к нему только через API (серверный режим). Сервер не задан или не ответил — снимок JSON в `public/data/` и `localStorage` (демо-режим). Как устроено всё целиком (модель, бэкенд) — `ARCHITECTURE.md` в репозитории `flexpass-backend`.
 
 ## Как запустить
 
@@ -14,26 +14,36 @@ npm install
 npm run dev
 ```
 
-Откройте адрес из окна (обычно http://localhost:5173/flexpass-bishkek/). Правки в `src/` видны сразу, без перезагрузки.
+Откройте http://localhost:5173. Правки в `src/` видны сразу, без перезагрузки.
 
 | Команда | Что делает |
 |---|---|
-| `npm run dev` | Сайт для разработки. |
-| `npm test` | Проверки Vitest: цена и правило отмены (`pricing.test.js`), прогноз (`forecast.test.js`), пополнение (`payments.test.js`), карта (`mapLogic.test.js`) и др. |
+| `npm run dev` | Сайт для разработки (http://localhost:5173). |
+| `npm test` | Проверки Vitest: цена и правило отмены (`pricing.test.js`), прогноз (`forecast.test.js`), пополнение (`payments.test.js`), карта (`mapLogic.test.js`), три языка и др. |
 | `npm run build` | Готовый сайт в `dist/`. |
-| `npm run preview` | Открыть собранный `dist/`, как на GitHub Pages. |
+| `npm run preview` | Открыть собранный `dist/` (http://localhost:4173). |
 
-Публикует сайт GitHub Actions (`.github/workflows/deploy.yml`): push в `main` → `npm ci` → `npm test` → `npm run build` → GitHub Pages. Тесты не прошли — сайт не меняется.
+### Где API
 
-С бэкендом у себя: запустите его (`backend\start.cmd` или `python backend/manage.py serve`) и откройте http://localhost:5173/flexpass-bishkek/?api=http://127.0.0.1:8000 (выключить: `?api=off`); или откройте сайт прямо с бэкенда: http://127.0.0.1:8000/flexpass-bishkek/ (нужен `npm run build`).
+Адрес API сайт берёт по порядку (`src/lib/api.js`):
 
+1. `?api=https://…` в ссылке сайта — браузер запоминает; `?api=off` — демо-режим в этом браузере, `?api=auto` — забыть выбор;
+2. `VITE_API_URL` в `.env.local` (образец — `.env.example`; после правки перезапустите `npm run dev`);
+3. иначе `http://127.0.0.1:8000` — бэкенд на этом же компьютере.
+
+Перед первым показом страницы сайт спрашивает `/api/health` (не дольше 3 секунд). Ответил — серверный режим. Не ответил — демо-режим и плашка «Сервер FlexPass не отвечает — показываем демо». Запомненный адрес туннеля не ответил, а другой ответил — сайт берёт тот, что ответил, и забывает старый (у quick tunnel адрес новый при каждом запуске).
+
+Бэкенд у себя: в репозитории `flexpass-backend` — `backend\start.cmd` (или `python backend/manage.py serve`), потом здесь `npm run dev`.
+
+Снимок данных для демо-режима (`public/data/*.json`) делает бэкенд: `python backend/manage.py export-static` (кладёт файлы в `../flexpass-frontend/public/data`, если репозитории лежат рядом). Руками эти файлы не правим.
 
 ## Что где лежит
 
 ```
 index.html            оболочка: <div id="root"> и скрипт темы в <head> (тема ставится до React — без мигания)
-vite.config.js        base: '/flexpass-bishkek/' (имя репозитория) и настройки Vitest
-public/data/*.json    данные для сайта; их создаёт Python (model/*.py), руками не править
+vite.config.js        base: '/', открывать через туннель (allowedHosts) и настройки Vitest
+.env.example          образец .env.local: адрес API (VITE_API_URL)
+public/data/*.json    снимок данных для демо-режима; его делает бэкенд (manage.py export-static), руками не править
 src/
   main.jsx            точка входа: шрифт, стили, <App />
   App.jsx             маршруты (адреса страниц)
@@ -61,7 +71,7 @@ src/
 
 После входа видны только адреса своей роли: `Only` в `App.jsx` ведёт клиента с `#/gym` в «Залы», владельца с `#/` — в кабинет.
 
-`#` в адресе нужен GitHub Pages: без него обновление страницы `/gym/g1` дало бы 404.
+`#` в адресе: обновление страницы `#/gym/g1` работает на любом простом сервере (`npm run preview`, туннель) — серверу не нужно знать адреса страниц.
 
 ### `src/lib/` — логика
 
@@ -69,12 +79,12 @@ src/
 |---|---|
 | `config.js` | Все числа платформы: формула цены, комиссия, правило отмены, тарифы, стартовый баланс, районы и фитнес-профиль. Подписи (классы, виды, тарифы, районы — `districtName`) берутся из словаря при чтении. |
 | `pricing.js` | Чистые расчёты: цена по загрузке, доля зала, почему час закрыт, загрузка «сейчас», возврат при отмене (`cancelTerms`), сколько из цены делится (`keptPrice`). Проверяется в `pricing.test.js`. |
-| `data.js` | Загрузка JSON (`loadJSON`, `loadSiteData`, `loadAiData` — метрики, прогноз и факт, оценка на месяц; `loadPlaces` — каталог настоящих мест), время в Бишкеке (`bishkekNow`), «демо-день». |
+| `data.js` | Загрузка данных: сервер — через API (`/api/site`, `/api/places`, `/api/model/<имя>`), демо — снимок `public/data/` (`loadJSON`). `loadSiteData`, `loadAiData` (метрики, прогноз и факт, оценка на месяц), `loadPlaces` (каталог настоящих мест), время в Бишкеке (`bishkekNow`), «демо-день». |
 | `forecast.js` | Графики прогноза: дни вперёд (`daysAhead`: 7 дней AI, дальше — оценка), лучшее время (`bestTime`), «угадал» (`shareWithin10`), «9 из 10» (`tenOf`). Проверяется в `forecast.test.js`. |
 | `payments.js` | Пополнение: пределы суммы, быстрые суммы, пакеты с бонусом, способы оплаты (`quote`), итог тестовой оплаты (`settle`: только из «ждёт оплаты», повтор не пополняет). Проверяется в `payments.test.js`; сервер проверяет то же сам. |
 | `revenue.js` | Деньги зала вперёд: оценка дохода по последним 4 неделям (`revenueOutlook`), пустые часы и сколько на них заработать (`emptyHours`). |
 | `store.js` | Хранилище: баланс, тариф, брони, настройки залов, «сейчас в зале». Сервер — бэкенд (`IS_SERVER`), демо — `localStorage`. Функции одни и те же: `book` (возвращает бронь с кодом), `cancel`, `checkIn`, `setPeopleNow`, `saveGymSettings`, пополнение — `createPayment`, `getPayment`, `finishTestPayment`, `payments` (чеки); аккаунт — `user`, `role`, `signIn`, `register`, `withLogin(роль, действие)`… |
-| `api.js` | Серверный режим: адрес API (`API_BASE`, `IS_SERVER`) и `api(path, {method, body, token})`. Ошибка бэкенда — код (`error`) и числа; текст для человека: по-русски — точный текст сервера, на KY/EN — `err.<код>` из словаря. |
+| `api.js` | Серверный режим: где API и отвечает ли он (`checkServer()` перед первым показом; `API_BASE`, `IS_SERVER`, `SERVER_DOWN`) и `api(path, {method, body, token})`. Ошибка бэкенда — код (`error`) и числа; текст для человека: по-русски — точный текст сервера, на KY/EN — `err.<код>` из словаря. |
 | `format.js` | Форматы: `som` (через `num` и словарь), `pct`, `hh`, `workHours` (часы работы зала «07:00–23:00» — одна функция для карточки, окна зала и кабинета), `shortDate`, `weekday`, уровень загрузки (`loadLevel`, `loadText`), цвета темы для графиков (`COLORS`). |
 | `chartTheme.js` | Chart.js: регистрация и цвета текущей темы (`applyChartTheme`). |
 
@@ -121,7 +131,7 @@ src/
 | `index.js` | `t(key, vars)` — текст с подстановками `{name}`; `tp(key, n)` — форма слова по числу («1 визит / 2 визита / 5 визитов»; в словаре — объект `{one, few, many, other}`); `tr(key, vars, tags)` — текст с разметкой `<b>…</b>` и своими тегами (ссылки); `num(n)`, `locale()` — числа и даты по языку; `useT()` — `{ t, lang }`; `setLang("ky")`. |
 | `i18n.test.js` | Во всех трёх файлах одинаковые ключи, нет пустых текстов, подстановки `{x}` и теги совпадают с русскими. |
 
-- Язык: `?lang=ky` / `?lang=en` в ссылке (у каждого языка свой адрес для поиска — `hreflang` в `index.html` и `public/sitemap.xml`), иначе выбор в шапке → `localStorage.fp_lang`, иначе язык браузера (ky → KY, en → EN, иначе RU). `<html lang>`, описание и `canonical` меняются сами.
+- Язык: `?lang=ky` / `?lang=en` в ссылке (так можно поделиться ссылкой на нужном языке), иначе выбор в шапке → `localStorage.fp_lang`, иначе язык браузера (ky → KY, en → EN, иначе RU). `<html lang>` и описание страницы меняются сами.
 - Сменили язык — `App` перерисовывает страницы заново (`key={lang}`), поэтому `t()` можно звать прямо при рисовании. **Не зовите `t()` на верхнем уровне модуля** (константа посчитается один раз на старом языке): храните ключ и зовите `t(KEY)` при рисовании.
 - Числа и даты — через `num()` / `locale()`. Браузер не знает `ky-KG` — форматируем как `ru-RU`.
 - Сервер отдаёт код ошибки (`error`) и числа; тексты ошибок — в словаре (`err.*`). Письмо с кодом подтверждения сервер пишет сам на языке из запроса (`lang`, `backend/app/notify.py`).
