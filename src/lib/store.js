@@ -1,19 +1,20 @@
 // Хранилище сайта: аккаунт, баланс, тариф, брони, настройки залов, «сейчас в зале».
-// Один интерфейс для всего остального кода, два режима:
+// Один интерфейс для всего остального кода, серверный и явный демо-режимы:
 // - сервер: бэкенд FastAPI + PostgreSQL (репозиторий flexpass-backend, lib/api.js) — данные общие для всех браузеров,
 //   вход по телефону или email и паролю, сессия — токен в localStorage (fp_session);
-// - демо: сервер не задан или не ответил, всё в localStorage этого браузера; «войти» можно только
+// - демо: включается только через ?api=off, данные в localStorage этого браузера; «войти» можно только
 //   как демо-клиент или демо-зал (fp_demo_user), регистрация — только в серверной версии.
+// Если API не отвечает и демо не выбрано, приложение показывает ошибку вместо локальных данных.
 // Смотреть можно всё без входа; вход нужен для действий (бронь, пополнение, управление своим залом).
 // На сервере состояние читаем по таймеру и после каждого действия; чтение для страниц — синхронное.
 import { START_BALANCE } from "./config.js";
 import { gymShare, cancelTerms, noShowRefund } from "./pricing.js";
 import { quote, settle } from "./payments.js";
 import { lang, t } from "../i18n/index.js";
-import { IS_SERVER, API_BASE, SERVER_DOWN, api } from "./api.js";
+import { IS_SERVER, IS_DEMO, API_BASE, SERVER_DOWN, api } from "./api.js";
 import { bishkekNow } from "./clock.js";
 
-export { IS_SERVER, API_BASE, SERVER_DOWN };
+export { IS_SERVER, IS_DEMO, API_BASE, SERVER_DOWN };
 
 const POLL_SECONDS = 15;
 const KEYS = {

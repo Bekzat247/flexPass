@@ -1,4 +1,4 @@
-// Где API: порядок адресов, ?api=off / ?api=auto, туннель и телефон, запасной адрес вместо старого туннеля.
+// Где API: порядок адресов, ?api=off / ?api=auto, туннель и телефон, ошибка вместо демо-fallback.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const LOCAL = "http://127.0.0.1:8000";
@@ -47,7 +47,10 @@ describe("где API", () => {
     vi.stubEnv("VITE_API_URL", "https://abc.trycloudflare.com/");
     expect((await fresh()).candidates().list).toEqual(["https://abc.trycloudflare.com"]);
     vi.stubEnv("VITE_API_URL", "off");
-    expect((await fresh()).candidates().list).toEqual([]);
+    expect((await fresh()).candidates()).toMatchObject({ off: true, list: [] });
+
+    browser(`http://localhost:5173/?api=${TUNNEL}`);
+    expect((await fresh()).candidates().list).toEqual([TUNNEL]);
   });
 
   it("?api= запоминается и идёт первым; ?api=off — демо; ?api=auto — забыть", async () => {
@@ -75,7 +78,7 @@ describe("checkServer", () => {
     answering(LOCAL);
     const api = await fresh();
     await api.checkServer();
-    expect([api.IS_SERVER, api.API_BASE, api.SERVER_DOWN]).toEqual([true, LOCAL, ""]);
+    expect([api.IS_SERVER, api.IS_DEMO, api.API_BASE, api.SERVER_DOWN]).toEqual([true, false, LOCAL, ""]);
   });
 
   it("запомненный туннель умер, а этот компьютер отвечает — берём его и забываем туннель", async () => {
@@ -87,11 +90,26 @@ describe("checkServer", () => {
     expect(store.has("fp_api_url")).toBe(false);
   });
 
-  it("никто не ответил — демо и адрес для плашки", async () => {
+  it("никто не ответил — серверный режим без данных и адрес для ошибки", async () => {
     browser("http://localhost:5173/", TUNNEL);
     answering();
     const api = await fresh();
     await api.checkServer();
-    expect([api.IS_SERVER, api.API_BASE, api.SERVER_DOWN]).toEqual([false, "", TUNNEL]);
+    expect([api.IS_SERVER, api.IS_DEMO, api.API_BASE, api.SERVER_DOWN]).toEqual([false, false, "", TUNNEL]);
+  });
+
+  it("только api=off включает демо-режим", async () => {
+    browser("http://localhost:5173/?api=off");
+    const api = await fresh();
+    await api.checkServer();
+    expect([api.IS_SERVER, api.IS_DEMO, api.SERVER_DOWN]).toEqual([false, true, ""]);
+  });
+
+  it("VITE_API_URL=off включает демо-режим", async () => {
+    browser("http://localhost:5173/");
+    vi.stubEnv("VITE_API_URL", "off");
+    const api = await fresh();
+    await api.checkServer();
+    expect([api.IS_SERVER, api.IS_DEMO, api.SERVER_DOWN]).toEqual([false, true, ""]);
   });
 });

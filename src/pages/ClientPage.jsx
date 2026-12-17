@@ -19,6 +19,7 @@ import TopUpModal from "../components/client/TopUpModal.jsx";
 import HowToEnter from "../components/client/HowToEnter.jsx";
 import GymModal from "../components/client/GymModal.jsx";
 import AccountCard from "../components/auth/AccountCard.jsx";
+import IntroReplay from "../components/IntroReplay.jsx";
 import TicketModal from "../components/client/TicketModal.jsx";
 import CancelModal from "../components/client/CancelModal.jsx";
 import { clientLogic } from "../components/client/logic.js";
@@ -87,6 +88,7 @@ export default function ClientPage({ view }) {
         {shown("profile") && <Receipts />}
         {shown("profile") && <AccountCard />}
         {shown("profile") && <HowToEnter />}
+        {shown("profile") && <IntroReplay />}
       </main>
 
       <GymModal page={page} ai={ai} target={gymTarget} onClose={() => setGymTarget(null)}

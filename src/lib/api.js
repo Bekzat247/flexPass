@@ -4,8 +4,8 @@
 //     (тоже запоминается), ?api=auto — забыть выбор;
 //  2. иначе VITE_API_URL из .env.local (npm run dev / npm run build);
 //  3. иначе http://127.0.0.1:8000 — бэкенд на этом же компьютере.
-// До первого показа страницы checkServer() спрашивает /api/health (не дольше 3 секунд). Сервер не ответил —
-// демо-режим (всё в localStorage этого браузера) и плашка «Сервер FlexPass не отвечает — показываем демо».
+// До первого показа страницы checkServer() спрашивает /api/health (не дольше 3 секунд).
+// Только ?api=off включает демо; если API недоступно в обычном режиме, данные не подменяем демо-снимком.
 import { has, lang, t } from "../i18n/index.js";
 
 const KEY = "fp_api_url";
@@ -16,10 +16,11 @@ const clean = (url) => (typeof url === "string" && /^https?:\/\/[^\s]+$/.test(ur
 const LOOPBACK_HOST = /^(localhost|127(\.\d+){3}|\[::1\])$/i;
 const isLoopback = (url) => { try { return LOOPBACK_HOST.test(new URL(url).hostname); } catch { return false; } };
 
-// Адрес API — после checkServer(): "" — демо-режим
+// Адрес API — после checkServer(): "" если API не отвечает или выбрано демо
 export let API_BASE = "";
 export let IS_SERVER = false;
-// Адрес, который не ответил (для плашки), — "" если сервер отвечает или демо выбрано само
+export let IS_DEMO = false;
+// Адрес, который не ответил (для плашки), — "" если API не настроено, отвечает или включено демо
 export let SERVER_DOWN = "";
 
 function remembered() {
@@ -44,6 +45,7 @@ export function candidates() {
   const chosen = remembered();
   if (chosen === "off") return { off: true, list: [] };
   const fromEnv = import.meta.env.VITE_API_URL;
+  if (!chosen && fromEnv === "off") return { off: true, list: [] };
   const configured = fromEnv === "off" ? "" : clean(fromEnv) || DEFAULT_API;
   const localPage = LOOPBACK_HOST.test(location.hostname);
   const list = [...new Set([clean(chosen), configured].filter((u) => u && (localPage || !isLoopback(u))))];
@@ -68,7 +70,11 @@ async function healthy(base) {
 // не ответил, а другой ответил — забываем его: у quick tunnel адрес новый при каждом запуске.
 export async function checkServer() {
   const { off, list, chosen } = candidates();
-  if (off || !list.length) return;
+  if (off) {
+    IS_DEMO = true;
+    return;
+  }
+  if (!list.length) return;
   const ok = await Promise.all(list.map(healthy));
   const i = ok.indexOf(true);
   if (i < 0) {

@@ -1,10 +1,10 @@
 // Данные сайта и «сегодня» по времени Бишкека. Серверный режим: всё через API бэкенда (/api/site, /api/places,
-// /api/model/…). Демо-режим (сервер не задан или не ответил): снимок public/data/ — его делает бэкенд
+// /api/model/…). Только явный демо-режим (?api=off) использует снимок public/data/ — его делает бэкенд
 // командой manage.py export-static (репозиторий flexpass-backend).
 import { t } from "../i18n/index.js";
 import * as store from "./store.js";
 import { bishkekNow } from "./clock.js";
-import { api } from "./api.js";
+import { api, SERVER_DOWN } from "./api.js";
 
 export { bishkekNow };
 
@@ -52,6 +52,7 @@ export async function loadSiteData() {
     const { gyms, forecast } = store.serverSite();
     return { gyms: prepareGyms(gyms), forecast, ...pickDays(forecast, bishkekNow().date) };
   }
+  if (!store.IS_DEMO) throw new Error(t("fatal.backendUnavailable", { api: SERVER_DOWN || t("fatal.apiMissing") }));
   const [gymsFile, forecast] = await Promise.all([loadJSON("gyms.json"), loadJSON("forecast.json")]);
   await store.start(); // демо: проверка неявок по таймеру
   return { gyms: prepareGyms(gymsFile.gyms), forecast, ...pickDays(forecast, bishkekNow().date) };
@@ -61,7 +62,11 @@ export async function loadSiteData() {
 // Все числа — из файлов, которые считает Python-модель бэкенда (model/train.py, train_public.py, month_estimate.py):
 // сервер отдаёт их по /api/model/<имя>, в демо — снимок public/data/<имя>.json.
 // Необязательный файл не загрузился — его блок не показываем (null), остальное работает.
-const modelFile = (name) => (store.IS_SERVER ? api(`/api/model/${name}`) : loadJSON(`${name}.json`));
+const modelFile = (name) => {
+  if (store.IS_SERVER) return api(`/api/model/${name}`);
+  if (store.IS_DEMO) return loadJSON(`${name}.json`);
+  return Promise.reject(new Error(t("fatal.backendUnavailable", { api: SERVER_DOWN || t("fatal.apiMissing") })));
+};
 const optional = (name) => modelFile(name).catch((err) => {
   console.warn(`Нет файла модели ${name}:`, err.message);
   return null;
@@ -78,6 +83,7 @@ export async function loadAiData() {
 // (у подключённого места есть gym_id), демо — data/catalog.json. Формат один и тот же.
 export async function loadPlaces() {
   if (store.IS_SERVER) return api("/api/places");
+  if (!store.IS_DEMO) throw new Error(t("fatal.backendUnavailable", { api: SERVER_DOWN || t("fatal.apiMissing") }));
   const c = await loadJSON("catalog.json");
   return { ...c, places: c.places.map((p) => ({ ...p, gym_id: null })) };
 }

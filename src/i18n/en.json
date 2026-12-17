@@ -828,7 +828,66 @@
    "topUp": "Top up",
    "guestTitle": "One balance for gyms in Bishkek",
    "guestPitch": "Pay per visit, not a month in advance. AI shows when a gym is quiet — those hours are cheaper.",
-   "signUp": "Sign up"
+   "signUp": "Sign up",
+   "badge": "BISHKEK · ONE FITNESS BALANCE",
+   "explore": "Explore gyms",
+   "brandNote": "Flexible fitness access · QR entry",
+   "stat": {
+    "price": "from 210 som",
+    "priceNote": "quiet-hour entry",
+    "balance": "One balance",
+    "balanceNote": "not tied to one club",
+    "forecast": "AI forecast",
+    "forecastNote": "finds a better hour"
+   }
+  }
+ },
+ "intro": {
+  "pageTitle": "FlexPass — fitness on your terms",
+  "eyebrow": "Bishkek · one fitness balance",
+  "step": "Step {current} of {total}",
+  "skip": "Skip",
+  "next": "Continue",
+  "back": "Back",
+  "start": "Explore FlexPass",
+  "replay": "Replay the introduction",
+  "replayTitle": "Meet FlexPass",
+  "replayNote": "Take another look at how the service works.",
+  "slides": {
+   "discover": {
+    "title": "One wallet for every gym in",
+    "accent": "Bishkek",
+    "body": "Choose a workout by neighborhood, occupancy and price. One balance opens the doors to different clubs."
+   },
+   "pricing": {
+    "title": "Train in quiet hours,",
+    "accent": "pay less",
+    "body": "The AI forecast shows how busy each hour is. The quieter the gym, the lower the visit price."
+   },
+   "access": {
+    "title": "Your gym pass,",
+    "accent": "in your phone",
+    "body": "Pick a time, book in a couple of taps, then show your QR code at reception."
+   }
+  },
+  "stats": {
+   "price": "from 210 som",
+   "priceNote": "quiet-hour entry",
+   "balance": "One balance",
+   "balanceNote": "not tied to one club",
+   "forecast": "AI forecast",
+   "forecastNote": "finds a better hour"
+  },
+  "visual": {
+   "brandNote": "Flexible fitness access · QR entry",
+   "liveForecast": "OCCUPANCY FORECAST",
+   "today": "TODAY",
+   "quietHour": "QUIET HOUR · 14:00",
+   "lowPrice": "from 210 som",
+   "available": "Places available",
+   "passTitle": "Workout pass",
+   "passNote": "Show your code at reception",
+   "ready": "Booking ready"
   }
  },
  "pay": {
@@ -889,8 +948,9 @@
   "map": "Map",
   "visits": "Visits",
   "profile": "Profile",
-  "resetDemo": "Reset demo",
-  "resetDemoConfirm": "Reset the demo? Balance, bookings, gym settings and the demo login will go back to the start."
+  "retryServer": "Check server",
+  "resetDemo": "Reset demo data",
+  "resetDemoConfirm": "Reset demo data? Balance, bookings, gym settings and the demo login will go back to the start. Server mode will not change."
  },
  "theme": {
   "label": "Theme",
@@ -908,11 +968,15 @@
   "demo": " · demo: everything is stored in this browser only",
   "demoDay": " · demo day {date} (the forecast was not made for today)",
   "noServer": "No connection to the FlexPass server: {msg}",
-  "serverDown": "The FlexPass server is not responding ({api}) — showing the demo"
+  "serverDown": "the API server is not responding ({api}) — data was not loaded",
+  "apiMissing": "API address is not set"
  },
  "fatal": {
   "loadFailed": "Could not load data.",
   "server": "Server mode: the FlexPass backend is not responding ({api}). Check that it is running (<code>backend/start.ps1</code>) and the tunnel works, then reload the page. To go back to the demo, add <code>?api=off</code> to the address.",
+  "backendUnavailable": "Could not connect to the API ({api}).",
+  "backendUnavailableHelp": "Check that the backend is running and the API address is correct and reachable from this browser. To use demo data, open the site with <code>?api=off</code>.",
+  "apiMissing": "API address is not set",
   "dev": "Start the site with <code>npm run dev</code> and open the address it prints.",
   "broken": "Something broke on this page.",
   "reload": "Reload page",

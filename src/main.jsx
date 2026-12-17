@@ -9,7 +9,7 @@ import "./styles/style.css";
 import App from "./App.jsx";
 import { checkServer } from "./lib/api.js";
 
-// Сначала узнаём, отвечает ли сервер FlexPass (не дольше 3 секунд; не ответил — демо-режим), потом рисуем страницу
+// Сначала узнаём, отвечает ли сервер FlexPass (не дольше 3 секунд), потом рисуем серверный или явный демо-режим
 checkServer().finally(() => {
   createRoot(document.getElementById("root")).render(
     <React.StrictMode>
